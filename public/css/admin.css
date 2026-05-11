@@ -1,0 +1,542 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #e8f0fe 0%, #d4e4f7 50%, #e8f0fe 100%);
+    color: #2c3e50;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Optional: Subtle Pattern Overlay */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 25% 50%, rgba(0, 122, 204, 0.03) 2%, transparent 2.5%);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Header Styles - #007acc as Background Color */
+header {
+    background: #007acc;
+    box-shadow: 0 2px 8px rgba(0, 122, 204, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    position: relative;
+}
+
+/* Header Top - Logo and Date */
+.header-top {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* Horizontal Oval/Egg Shape Logo */
+.logo-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logo-oval {
+    width: 55px;
+    height: 55px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.logo-oval img {
+    width: 80%;
+    height: 80%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.brand-info h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.3px;
+}
+
+.brand-info span {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    display: block;
+    margin-top: 2px;
+}
+
+/* Date Card */
+.date-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.5rem 1.25rem;
+    border-radius: 40px;
+    backdrop-filter: blur(5px);
+}
+
+.date-icon {
+    font-size: 1.3rem;
+}
+
+.date-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.date-label {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.date-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+}
+
+/* Header Bottom - Navigation */
+.header-bottom {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.5rem 2rem 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.nav-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+/* Navigation Links - Top Line Animation Only */
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.2rem;
+    color: white;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: white;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.nav-link:hover::before {
+    width: 80%;
+}
+
+.nav-link span {
+    font-size: 1rem;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Logout Button - Top Line Animation Only */
+.logout-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.2rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+    position: relative;
+}
+
+.logout-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: white;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.logout-button:hover::before {
+    width: 80%;
+}
+
+.logout-button span {
+    font-size: 1rem;
+}
+
+.logout-button:hover {
+    background: rgba(220, 53, 69, 0.8);
+}
+
+/* Hero Wrapper */
+.hero-wrapper {
+    text-align: center;
+    padding: 2.5rem 2rem;
+    background: white;
+    margin: 1.5rem 2rem 0 2rem;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-bottom: 3px solid #007acc;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: #007acc;
+    color: white;
+    padding: 0.25rem 1rem;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+}
+
+.hero-wrapper h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1a2c3e;
+    letter-spacing: -0.5px;
+}
+
+.hero-wrapper p {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: #5a6e7c;
+    max-width: 550px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Main Container */
+.main-container {
+    flex: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Cards Grid */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Card Styles - Top Line Animation Only */
+.card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.75rem;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e8edf2;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    position: relative;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #007acc, #00a3e0);
+    transition: width 0.3s ease;
+    border-radius: 16px 16px 0 0;
+}
+
+.card:hover::before {
+    width: 100%;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0, 122, 204, 0.1);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.card h3 {
+    margin: 0 0 0.5rem 0;
+    color: #1a2c3e;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.card p {
+    color: #6c7a8a;
+    font-size: 0.85rem;
+    margin: 0 0 1.25rem 0;
+    line-height: 1.5;
+}
+
+/* Card Links - Top Line Animation Only */
+.card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #007acc;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    background: #f0f7ff;
+    position: relative;
+}
+
+.card a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: #007acc;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.card a:hover::before {
+    width: 70%;
+}
+
+.card a:hover {
+    background: #007acc;
+    color: white;
+}
+
+/* Footer Links - Top Line Animation Only */
+footer {
+    background: #1a2c3e;
+    color: #a0b3c4;
+    margin-top: auto;
+    padding: 1.25rem 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.footer-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+footer p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #a0b3c4;
+}
+
+.footer-nav {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.footer-nav a {
+    color: #a0b3c4;
+    text-decoration: none;
+    font-size: 0.75rem;
+    transition: color 0.2s ease;
+    position: relative;
+    padding-bottom: 2px;
+}
+
+.footer-nav a::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 1px;
+    background: #007acc;
+    transition: width 0.3s ease;
+}
+
+.footer-nav a:hover {
+    color: #007acc;
+}
+
+.footer-nav a:hover::before {
+    width: 100%;
+}
+
+/* Hero Badge - Top Line Animation */
+.hero-badge {
+    display: inline-block;
+    background: #007acc;
+    color: white;
+    padding: 0.25rem 1rem;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+    position: relative;
+}
+
+.hero-badge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: white;
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.hero-badge:hover::before {
+    width: 80%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-top {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+    
+    .logo-brand {
+        justify-content: center;
+    }
+    
+    .header-bottom {
+        flex-direction: column;
+        padding: 0.5rem 1rem 1rem 1rem;
+    }
+    
+    .nav-menu {
+        justify-content: center;
+    }
+    
+    .hero-wrapper {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .hero-wrapper h1 {
+        font-size: 1.4rem;
+    }
+    
+    .main-container {
+        padding: 1rem;
+    }
+    
+    .cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+    
+    .footer-nav {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo-oval {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .brand-info h2 {
+        font-size: 1.1rem;
+    }
+    
+    .nav-link {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
+    }
+    
+    .hero-wrapper h1 {
+        font-size: 1.2rem;
+    }
+}

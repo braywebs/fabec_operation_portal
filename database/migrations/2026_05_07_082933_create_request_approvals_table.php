@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('request_approvals', function (Blueprint $table) {
+            $table->id('approval_id');
+            $table->foreignId('request_id')
+                  ->constrained('requests', 'request_id')
+                  ->onDelete('cascade');
+            $table->foreignId('approved_by')
+                  ->constrained('users', 'user_id')
+                  ->onDelete('restrict');
+            $table->string('role', 100);
+            $table->enum('action', ['Approved', 'Rejected', 'Pending'])->default('Pending');
+            $table->text('comment')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            $table->timestamps();
+            
+            $table->index('request_id');
+            $table->index('approved_by');
+            $table->index('action');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('request_approvals');
+    }
+};
