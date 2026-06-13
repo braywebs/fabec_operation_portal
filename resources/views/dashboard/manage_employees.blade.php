@@ -233,7 +233,7 @@
                     </td>
                     <td>{{ $employee->department_name ?? $employee->department ?? 'N/A' }}</td>
                     <td>{{ $employee->position }}</td>
-                    <td class="salary-badge">₦{{ number_format($employee->salary, 2) }}</td>
+                    <td class="salary-badge">TSh {{ number_format($employee->salary, 2) }}/=</td>
                     <td>{{ $employee->dob ? date('d M Y', strtotime($employee->dob)) : 'N/A' }}</td>
                     <td style="white-space: nowrap;">
                         <a href="{{ url('/update_employee/' . $employee->employee_id) }}" class="btn-update">

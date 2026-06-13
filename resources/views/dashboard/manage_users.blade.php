@@ -71,7 +71,17 @@
         transform: scale(1.05);
     }
 
-    /* Total employees badge */
+    /* View button */
+    .btn-view {
+        background: #9b59b6;
+    }
+
+    .btn-view:hover {
+        background: #8e44ad;
+        transform: scale(1.05);
+    }
+
+    /* Total users badge */
     .total-badge {
         background: #f0f2f5;
         color: #007acc;
@@ -97,7 +107,7 @@
         width: 100%;
         border-collapse: collapse;
         font-size: 0.95rem;
-        min-width: 700px;
+        min-width: 800px;
     }
 
     th,
@@ -116,6 +126,48 @@
 
     tr:nth-child(even) {
         background: #f9f9f9;
+    }
+
+    .profile-pic {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #007acc;
+    }
+
+    .no-profile-pic {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        border: 2px solid #007acc;
+    }
+
+    .badge-status {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: bold;
+    }
+
+    .status-active {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-suspended {
+        background: #fff3cd;
+        color: #856404;
     }
 
     @media (max-width: 768px) {
@@ -143,12 +195,12 @@
 <div class="container">
     <h1>Manage Users</h1>
 
-    <!-- Toolbar: "All Users" button + Total employees displayed opposite -->
+    <!-- Toolbar: "All Users" button + Total users displayed opposite -->
     <div class="toolbar">
         <a href="/add_user" class="btn btn-success">+ Add New User</a>
 
         <div class="total-badge">
-            👥 Total Employees: <span>{{ $users->total() ?? 0 }}</span>
+            👥 Total Users: <span>{{ $users->total() ?? 0 }}</span>
         </div>
     </div>
 
@@ -158,9 +210,12 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Username (Email)</th>
+                        <th>Profile</th>
+                        <th>Username</th>
+                        <th>Email</th>
                         <th>Role</th>
-                        <th colspan="2">Action</th>
+                        <th>Status</th>
+                        <th colspan="3">Action</th>
                     </tr>
                 </thead>
 
@@ -168,13 +223,34 @@
                     @foreach($users as $user)
                         <tr>
                             <td>{{ $user->user_id }}</td>
+                            <td>
+                                @if($user->profile_picture)
+                                    <img src="{{ Storage::url($user->profile_picture) }}" 
+                                         alt="Profile" 
+                                         class="profile-pic">
+                                @else
+                                    <div class="no-profile-pic">
+                                        👤
+                                    </div>
+                                @endif
+                            </td>
+                            <td>{{ $user->username }}</td>
                             <td>{{ $user->email }}</td>
                             <td>
                                 @if($user->role)
                                     {{ $user->role->role_name }}
                                 @else
-                                    No Role Assigned
+                                    <span style="color: #e74c3c;">No Role Assigned</span>
                                 @endif
+                            </td>
+                            <td>
+                                <span class="badge-status 
+                                    @if($user->status == 'Active') status-active
+                                    @elseif($user->status == 'Inactive') status-inactive
+                                    @else status-suspended
+                                    @endif">
+                                    {{ $user->status }}
+                                </span>
                             </td>
                             <td>
                                 <a href="/update_user/{{ $user->user_id }}" class="btn btn-update">

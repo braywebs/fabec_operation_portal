@@ -36,6 +36,9 @@
                 <a href="/admin" class="nav-link">
                     <span>🏠</span> Dashboard
                 </a>
+                <a href="/manage_roles" class="nav-link">
+                    <span>👥</span> Role Management
+                </a>
                 <a href="/manage_users" class="nav-link">
                     <span>👥</span> User Management
                 </a>

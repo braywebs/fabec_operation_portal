@@ -6,7 +6,7 @@
   <div class="card">
     <h2>Cash Request Operations</h2>
     <p>Submit, track and view cash requests online.</p>
-    <a href="/hq_request_operation">Go to Cash Request Operations</a>
+    <a href="/sm_request_operation">Go to Cash Request Operations</a>
   </div>
   <div class="card">
     <h2>Leave Request</h2>
@@ -14,5 +14,4 @@
     <a href="#">Go to Leave Request</a>
   </div>
 </section>
-
 @endsection

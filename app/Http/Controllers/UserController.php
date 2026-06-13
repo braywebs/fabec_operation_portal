@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Role;
-use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -26,7 +26,7 @@ class UserController extends Controller
     
     public function create()
     {
-        // FIX: Fetch all roles from the database
+        // Fetch all roles from the database
         $roles = DB::table('roles')->get();
         
         // Return view with roles data
@@ -36,9 +36,11 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'username' => 'required|string|max:100|unique:users,username',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:4|confirmed',
-            'role' => 'required|in:Admin,NSW,SE,FM,MM,IT,CEO,DAF,PO',
+            'role' => 'required|exists:roles,role_name',
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         // Find the role_id from roles table
@@ -48,21 +50,19 @@ class UserController extends Controller
             return redirect('/manage_users')->with('error', 'Role not found!');
         }
 
-        // Find employee by email match
-        $employee = DB::table('employees')->where('email', $request->email)->first();
-        
-        if (!$employee) {
-            return redirect()->back()
-                ->with('error', 'No employee found with email: ' . $request->email . '. Please add employee record first.')
-                ->withInput();
+        // Handle profile picture upload
+        $profilePicturePath = null;
+        if ($request->hasFile('profile_picture')) {
+            $profilePicturePath = $request->file('profile_picture')->store('profile_pictures', 'public');
         }
 
-        // Insert user with matched employee_id
+        // Insert user without employee_id
         DB::table('users')->insert([
+            'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role_id' => $role->role_id,
-            'employee_id' => $employee->employee_id,  // Use matched employee_id
+            'profile_picture' => $profilePicturePath,
             'status' => 'Active',
             'created_at' => now(),
             'updated_at' => now(),
@@ -102,9 +102,11 @@ class UserController extends Controller
 
         // Validate input
         $request->validate([
+            'username' => 'required|string|max:100|unique:users,username,' . $id . ',user_id',
             'email' => 'required|email|unique:users,email,' . $id . ',user_id',
-            'role' => 'required|in:Admin,NSW,SE,FM,MM,IT,CEO,DAF,PO',
-            'password' => 'nullable|min:4',
+            'role' => 'required|exists:roles,role_name',
+            'password' => 'nullable|min:4|confirmed',
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         // Find role_id from roles table
@@ -116,6 +118,7 @@ class UserController extends Controller
 
         // Prepare update data
         $updateData = [
+            'username' => $request->username,
             'email' => $request->email,
             'role_id' => $role->role_id,
             'updated_at' => now(),
@@ -124,6 +127,16 @@ class UserController extends Controller
         // Update password only if provided
         if ($request->filled('password')) {
             $updateData['password'] = Hash::make($request->password);
+        }
+
+        // Handle profile picture upload
+        if ($request->hasFile('profile_picture')) {
+            // Delete old profile picture if exists
+            if ($existingUser->profile_picture) {
+                Storage::disk('public')->delete($existingUser->profile_picture);
+            }
+            
+            $updateData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
         }
 
         // Update using 'user_id'
@@ -144,6 +157,11 @@ class UserController extends Controller
         // Prevent deleting yourself
         if (session('user_id') == $id) {
             return redirect('/manage_users')->with('error', 'You cannot delete your own account!');
+        }
+
+        // Delete profile picture if exists
+        if ($user->profile_picture) {
+            Storage::disk('public')->delete($user->profile_picture);
         }
 
         // Delete using 'user_id'

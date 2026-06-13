@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-use App\Models\Employee;
-
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -35,7 +33,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'role_id',
-        'employee_id',
+        'username',
+        'profile_picture',
         'email',
         'password',
         'status',
@@ -63,14 +62,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
-    }
-
-    /**
-     * Get the employee associated with the user.
-     */
-    public function employee()
-    {
-        return $this->hasOne(Employee::class, 'employee_id', 'employee_id');
     }
 
     /**

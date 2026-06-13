@@ -2,166 +2,94 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class AuthController extends Controller
 {
     /**
-     * Display login page
+     * Show login form
      */
-    public function showLogin(): View
+    public function showLogin()
     {
+        // If already logged in, redirect to dashboard
+        if (Auth::check()) {
+            return $this->redirectBasedOnRole();
+        }
+        
         return view('auth.login');
     }
-
+    
     /**
-     * Display register page
+     * Handle login request
      */
-    public function showRegister(): View
+    public function login(Request $request)
     {
-        return view('auth.register');
-    }
-
-    /**
-     * Handle user registration
-     */
-    public function register(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'role' => 'required|string|in:admin,hq,ceo,fm,sm,nsw', // Validate role
-            'password' => 'required|string|min:4|confirmed',
-        ]);
-
-        // Create the user with hashed password
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'role' => $validated['role'],
-            'password' => Hash::make($validated['password']),
-        ]);
-
-        // Login the user
-        Auth::login($user);
-        
-        // Redirect based on role
-        return $this->redirectBasedOnRole($user);
-    }
-
-    /**
-     * Handle user login
-     */
-    public function login(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
+        $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required|string',
+            'password' => 'required',
         ]);
 
-        if (Auth::attempt(['email' => $validated['email'], 'password' => $validated['password']])) {
+        if (Auth::attempt($credentials, $request->remember)) {
             $request->session()->regenerate();
-            
-            $user = Auth::user();
-            
-            // Redirect based on role
-            return $this->redirectBasedOnRole($user);
+            return $this->redirectBasedOnRole();
         }
 
-        throw ValidationException::withMessages([
+        return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
-        ]);
+        ])->onlyInput('email');
     }
-
+    
     /**
-     * Handle user logout
+     * Handle logout request
      */
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request)
     {
         Auth::logout();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        return redirect()->route('show.login');
+        
+        return redirect('/login');
     }
 
     /**
-     * Redirect user based on role
+     * Redirect user based on their role
      */
-    protected function redirectBasedOnRole(User $user): RedirectResponse
+    protected function redirectBasedOnRole()
     {
-        switch ($user->role) {
-            case 'admin':
-                return redirect()->route('admin.dashboard');
-            case 'hq':
-                return redirect()->route('hq.dashboard');
-            case 'ceo':
-                return redirect()->route('ceo.dashboard');
-            case 'fm':
-                return redirect()->route('fm.dashboard');
-            case 'sm':
-                return redirect()->route('sm.dashboard');
-            case 'nsw':
-                return redirect()->route('nsw.dashboard');
-            default:
-                return redirect()->route('show.login');
+        $user = Auth::user();
+        
+        // Check if user has a role assigned
+        if (!$user || !$user->role) {
+            Auth::logout();
+            return redirect('/login')->withErrors([
+                'email' => 'No role assigned. Contact administrator.'
+            ]);
         }
-    }
 
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // Get role name
+        $role = strtolower(trim($user->role->role_name));
+        
+        // Log for debugging
+        \Log::info('User logged in', [
+            'email' => $user->email,
+            'role' => $role
+        ]);
+        
+        // Redirect based on role
+        switch ($role) {
+            case 'admin':
+                return redirect('/admin');
+            case 'hq':
+                return redirect('/hq');
+            case 'sm':
+                return redirect('/sm');
+            case 'ceo':
+                return redirect('/ceo');
+            case 'it':
+                return redirect('/hq_index');
+            default:
+                return redirect('/nsw');
+        }
     }
 }

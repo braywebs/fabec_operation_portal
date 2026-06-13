@@ -14,10 +14,8 @@ return new class extends Migration
             $table->foreignId('role_id')
                 ->constrained('roles', 'role_id')
                 ->onDelete('restrict');
-            $table->foreignId('employee_id')
-                ->unique() 
-                ->constrained('employees', 'employee_id')
-                ->onDelete('restrict');
+            $table->string('profile_picture')->nullable();
+            $table->string('username', 100)->unique();            
             $table->string('email', 100)->unique();
             $table->string('password');
             $table->rememberToken();
@@ -27,11 +25,11 @@ return new class extends Migration
             
             $table->index('role_id');
             $table->index('status');
-            $table->index('employee_id');  
+            $table->index('username');
         });
         
         Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('username')->primary();
+            $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
