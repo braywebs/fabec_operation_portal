@@ -26,8 +26,8 @@ class UserController extends Controller
     
     public function create()
     {
-        // Fetch all roles from the database
-        $roles = DB::table('roles')->get();
+        // Fetch all roles from the database using Eloquent
+        $roles = Role::all();
         
         // Return view with roles data
         return view('dashboard.add_user', compact('roles'));
@@ -43,8 +43,8 @@ class UserController extends Controller
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Find the role_id from roles table
-        $role = DB::table('roles')->where('role_name', $request->role)->first();
+        // Find the role_id from roles table using Eloquent
+        $role = Role::where('role_name', $request->role)->first();
         
         if (!$role) {
             return redirect('/manage_users')->with('error', 'Role not found!');
@@ -56,16 +56,14 @@ class UserController extends Controller
             $profilePicturePath = $request->file('profile_picture')->store('profile_pictures', 'public');
         }
 
-        // Insert user without employee_id
-        DB::table('users')->insert([
+        // Create user using Eloquent
+        $user = User::create([
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role_id' => $role->role_id,
             'profile_picture' => $profilePicturePath,
             'status' => 'Active',
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         return redirect('/manage_users')->with('success', 'User added successfully!');
@@ -73,30 +71,25 @@ class UserController extends Controller
 
     public function edit($id)
     {
-        $user = DB::table('users')->where('user_id', $id)->first();
+        // Use Eloquent to find the user
+        $user = User::with('role')->find($id);
         
         if (!$user) {
             return redirect('/manage_users')->with('error', 'User not found!');
         }
         
-        // Fetch all roles for the dropdown
-        $roles = DB::table('roles')->get();
-        
-        // Fetch the role name to display in the select dropdown
-        if ($user->role_id) {
-            $role = DB::table('roles')->where('role_id', $user->role_id)->first();
-            $user->role_name = $role ? $role->role_name : null;
-        }
+        // Fetch all roles for the dropdown using Eloquent
+        $roles = Role::all();
         
         return view('dashboard.update_user', compact('user', 'roles'));
     }
 
     public function update(Request $request, $id)
     {
-        // First check if user exists using 'user_id'
-        $existingUser = DB::table('users')->where('user_id', $id)->first();
+        // Find the user using Eloquent
+        $user = User::find($id);
         
-        if (!$existingUser) {
+        if (!$user) {
             return redirect('/manage_users')->with('error', 'User not found!');
         }
 
@@ -109,46 +102,43 @@ class UserController extends Controller
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Find role_id from roles table
-        $role = DB::table('roles')->where('role_name', $request->role)->first();
+        // Find role_id from roles table using Eloquent
+        $role = Role::where('role_name', $request->role)->first();
         
         if (!$role) {
             return redirect('/manage_users')->with('error', 'Role not found!');
         }
 
-        // Prepare update data
-        $updateData = [
-            'username' => $request->username,
-            'email' => $request->email,
-            'role_id' => $role->role_id,
-            'updated_at' => now(),
-        ];
+        // Update user data
+        $user->username = $request->username;
+        $user->email = $request->email;
+        $user->role_id = $role->role_id;
 
         // Update password only if provided
         if ($request->filled('password')) {
-            $updateData['password'] = Hash::make($request->password);
+            $user->password = Hash::make($request->password);
         }
 
         // Handle profile picture upload
         if ($request->hasFile('profile_picture')) {
             // Delete old profile picture if exists
-            if ($existingUser->profile_picture) {
-                Storage::disk('public')->delete($existingUser->profile_picture);
+            if ($user->profile_picture) {
+                Storage::disk('public')->delete($user->profile_picture);
             }
             
-            $updateData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
+            $user->profile_picture = $request->file('profile_picture')->store('profile_pictures', 'public');
         }
 
-        // Update using 'user_id'
-        DB::table('users')->where('user_id', $id)->update($updateData);
+        // Save the user
+        $user->save();
 
         return redirect('/manage_users')->with('success', 'User updated successfully!');
     }
 
     public function destroy($id)
     {
-        // Check if user exists using 'user_id'
-        $user = DB::table('users')->where('user_id', $id)->first();
+        // Find the user using Eloquent
+        $user = User::find($id);
 
         if (!$user) {
             return redirect('/manage_users')->with('error', 'User not found!');
@@ -164,23 +154,17 @@ class UserController extends Controller
             Storage::disk('public')->delete($user->profile_picture);
         }
 
-        // Delete using 'user_id'
-        DB::table('users')->where('user_id', $id)->delete();
+        // Delete the user
+        $user->delete();
 
         return redirect('/manage_users')->with('success', 'User deleted successfully!');
     }
 
     public function show($id)
     {
-        // Use 'user_id' instead of 'id'
-        $user = DB::table('users')->where('user_id', $id)->first();
+        // Use Eloquent with role relationship
+        $user = User::with('role')->find($id);
         
-        // Load role name if needed
-        if ($user && $user->role_id) {
-            $role = DB::table('roles')->where('role_id', $user->role_id)->first();
-            $user->role_name = $role ? $role->role_name : null;
-        }
-
         if (!$user) {
             return redirect('/manage_users')->with('error', 'User not found!');
         }

@@ -1,872 +1,843 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Petty Cash Request | FABEC | Dynamic Bank Fields</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ========== GLOBAL RESET & VERY VISIBLE DESIGN ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-@section('content')
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e9eef4 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 1rem;
+            min-height: 100vh;
+        }
 
-    /* additional global refinements */
-    body {
-      background: linear-gradient(145deg, #f4f7fc 0%, #eef2f8 100%);
-      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-    }
+        /* MAIN CARD — ultra visible with glow & depth */
+        .form-container {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(102, 126, 234, 0.15);
+            padding: 2rem 2rem 2rem 2rem;
+            max-width: 1200px;
+            width: 96%;
+            margin: 2rem auto;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
 
-    .form-container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      padding: 2rem;
-      max-width: 1000px;
-      width: 95%;
-      margin: 2rem auto;
-      animation: slideIn 0.5s ease-out;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
+        .form-container:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 32px 65px -12px rgba(0, 0, 0, 0.4);
+        }
 
-    .form-container:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
-    }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 3px solid #e2e8f0;
+            position: relative;
+        }
 
-    @keyframes slideIn {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 4px;
+            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            border-radius: 4px;
+        }
 
-    .header {
-      text-align: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 3px solid linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      position: relative;
-    }
+        .logo {
+            max-width: 110px;
+            margin-bottom: 12px;
+            border-radius: 60px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s;
+            border: 2px solid white;
+        }
 
-    .header::after {
-      content: '';
-      position: absolute;
-      bottom: -3px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100px;
-      height: 3px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 3px;
-    }
+        .logo:hover {
+            transform: scale(1.03);
+        }
 
-    .logo {
-      max-width: 100px;
-      margin-bottom: 15px;
-      border-radius: 50%;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      transition: transform 0.3s ease, filter 0.3s ease;
-    }
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 8px 0 4px;
+            background: linear-gradient(125deg, #1e293b, #4c1d95, #0f172a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
 
-    .logo:hover {
-      transform: scale(1.05);
-      filter: brightness(1.02);
-    }
+        .header-emoji {
+            font-size: 36px;
+            display: inline-block;
+            filter: drop-shadow(2px 2px 6px rgba(0,0,0,0.2));
+        }
 
-    h1 {
-      font-size: 28px;
-      color: #333;
-      margin: 10px 0;
-      font-weight: 700;
-      letter-spacing: 1px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+        .form-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 18px;
+        }
 
-    /* header emoji style */
-    .header-emoji {
-      font-size: 32px;
-      display: inline-block;
-      margin-right: 8px;
-      vertical-align: middle;
-    }
+        .form-table td {
+            padding: 0.85rem 1rem;
+            vertical-align: top;
+            background: #fefefe;
+            border-radius: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            border: 1px solid #eef2ff;
+        }
 
-    .form-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0 15px;
-    }
+        .form-table td:hover {
+            background: #fafcff;
+            border-color: #cbd5e1;
+        }
 
-    .form-table td {
-      padding: 0.75rem;
-      vertical-align: top;
-      background: #f8f9fa;
-      border-radius: 10px;
-      transition: all 0.3s ease;
-    }
+        strong {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 700;
+        }
 
-    .form-table td:hover {
-      background: #f1f3f5;
-      transform: translateX(5px);
-    }
+        .field-emoji {
+            font-size: 1.3rem;
+        }
 
-    .form-table td:first-child {
-      border-radius: 10px 0 0 10px;
-    }
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        input[type="file"],
+        select {
+            width: 100%;
+            font-size: 15px;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            background: white;
+            transition: all 0.25s;
+            font-weight: 500;
+            color: #0c0a2a;
+        }
 
-    .form-table td:last-child {
-      border-radius: 0 10px 10px 0;
-    }
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
 
-    strong {
-      display: block;
-      margin-bottom: 8px;
-      color: #333;
-      font-size: 14px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 18px center;
+            background-size: 18px;
+        }
 
-    /* emoji inside strong labels */
-    .field-emoji {
-      font-size: 16px;
-      margin-right: 6px;
-      display: inline-block;
-    }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+            transform: scale(1.01);
+        }
 
-    /* unified input style with modern micro-interactions */
-    input[type="text"],
-    input[type="date"],
-    input[type="number"],
-    textarea,
-    input[type="file"],
-    select {
-      width: 100%;
-      font-size: 14px;
-      padding: 12px 15px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      box-sizing: border-box;
-      transition: all 0.3s ease;
-      background: white;
-      font-family: inherit;
-      cursor: pointer;
-    }
+        input:hover, select:hover, textarea:hover {
+            border-color: #a78bfa;
+        }
 
-    select {
-      appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      background-size: 16px;
-    }
+        input[type="file"] {
+            padding: 12px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
 
-    input[type="text"]:focus,
-    input[type="date"]:focus,
-    input[type="number"]:focus,
-    textarea:focus,
-    input[type="file"]:focus,
-    select:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-      transform: translateY(-2px);
-    }
+        input[type="file"]::file-selector-button {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            margin-right: 16px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
 
-    input[type="text"]:hover,
-    input[type="date"]:hover,
-    input[type="number"]:hover,
-    textarea:hover,
-    select:hover {
-      border-color: #764ba2;
-    }
+        input[type="file"]::file-selector-button:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
 
-    textarea {
-      resize: vertical;
-      min-height: 120px;
-    }
+        .interactive-hint {
+            font-size: 12px;
+            margin-top: 8px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 60px;
+            width: fit-content;
+        }
 
-    input[type="file"] {
-      padding: 10px;
-      cursor: pointer;
-      background: white;
-    }
+        .suggest-chip {
+            background: white;
+            border-radius: 60px;
+            padding: 5px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #cbd5e1;
+        }
 
-    input[type="file"]::file-selector-button {
-      padding: 8px 16px;
-      border-radius: 6px;
-      border: none;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
+        .suggest-chip:hover {
+            background: #4f46e5;
+            color: white;
+            transform: translateY(-2px);
+        }
 
-    input[type="file"]::file-selector-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-    }
+        .sync-badge {
+            background: #eef2ff;
+            border-radius: 36px;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4f46e5;
+        }
 
-    /* Enhanced submit button with full bar animation */
-    .submit-btn {
-      display: block;
-      width: 100%;
-      padding: 16px 24px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: white;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      background-size: 200% 200%;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.4s ease;
-      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
-      text-transform: uppercase;
-      position: relative;
-      overflow: hidden;
-      z-index: 1;
-    }
+        .sync-badge:hover {
+            background: #4f46e5;
+            color: white;
+        }
 
-    .submit-btn:hover {
-      background-position: 100% 0;
-      transform: translateY(-3px);
-      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
-      animation: gradientShift 0.8s ease infinite;
-    }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: white;
+            background: linear-gradient(115deg, #4f46e5, #c2410c, #7e22ce);
+            background-size: 180% 180%;
+            border: none;
+            border-radius: 44px;
+            cursor: pointer;
+            transition: all 0.35s;
+            box-shadow: 0 20px 35px -10px #7c3aed80;
+            text-transform: uppercase;
+        }
 
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
+        .submit-btn:hover {
+            background-position: 100% 50%;
+            transform: translateY(-4px);
+            box-shadow: 0 28px 40px -12px #a855f7;
+            animation: shimmer 0.8s infinite;
+        }
 
-    .submit-btn::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.4);
-      transform: translate(-50%, -50%);
-      transition: width 0.5s ease-out, height 0.5s ease-out;
-      z-index: -1;
-    }
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
 
-    .submit-btn:hover::before {
-      width: 500px;
-      height: 500px;
-    }
+        .submit-btn.loading {
+            pointer-events: none;
+            opacity: 0.85;
+        }
 
-    .submit-btn:active {
-      transform: translateY(0);
-      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
-      transition: 0.05s;
-    }
+        .submit-btn .spinner-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 12px;
+        }
 
-    .submit-btn.loading {
-      pointer-events: none;
-      position: relative;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      background-size: 200% 200%;
-      animation: gradientShift 0.8s ease infinite;
-    }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-    .submit-btn.loading::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-      animation: loadingShimmer 1.2s ease infinite;
-    }
+        .alert {
+            padding: 14px 20px;
+            border-radius: 28px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            border-left: 8px solid;
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border-left-color: #22c55e;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left-color: #ef4444;
+        }
 
-    @keyframes loadingShimmer {
-      0% { left: -100%; }
-      100% { left: 100%; }
-    }
+        /* Conditional field visibility */
+        .conditional-field {
+            transition: all 0.3s ease;
+        }
+        .conditional-field.hidden-row {
+            display: none;
+        }
 
-    .submit-btn .spinner-icon {
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border: 2px solid white;
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      vertical-align: middle;
-      margin-right: 8px;
-    }
+        /* Special class for the bank account number cell */
+        .bank-account-cell {
+            transition: all 0.3s ease;
+        }
+        .bank-account-cell.hidden-bank-field {
+            display: none;
+        }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+        .file-name-hint {
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 6px;
+            display: inline-block;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
 
-    .submit-row {
-      padding-top: 20px;
-    }
+        .footer-text {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 11px;
+            color: #5b6e8c;
+            border-top: 1.5px dashed #cbd5e1;
+            padding-top: 20px;
+        }
 
-    .footer-text {
-      text-align: center;
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid #e0e0e0;
-      color: #888;
-      font-size: 12px;
-      letter-spacing: 0.5px;
-    }
-
-    /* Required field indicator */
-    strong::after {
-      content: '';
-      margin-left: 4px;
-    }
-
-    strong:has(+ input[required])::after,
-    strong:has(+ textarea[required])::after,
-    strong:has(+ select[required])::after {
-      content: '*';
-      color: #dc3545;
-      font-size: 16px;
-    }
-
-    /* Conditional field styling */
-    .conditional-field {
-      transition: all 0.3s ease;
-    }
-
-    .conditional-field.hidden {
-      display: none;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 768px) {
-      .form-container {
-        padding: 1rem;
-      }
-
-      .form-table td {
-        display: block;
-        width: 100%;
-        margin-bottom: 10px;
-      }
-
-      .form-table td:first-child,
-      .form-table td:last-child {
-        border-radius: 10px;
-      }
-
-      .form-table tr {
-        display: block;
-        margin-bottom: 0;
-      }
-
-      h1 {
-        font-size: 22px;
-      }
-
-      .logo {
-        max-width: 80px;
-      }
-    }
-
-    /* Success/Error message styles */
-    .alert {
-      padding: 12px 20px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      animation: slideDown 0.3s ease-out;
-    }
-
-    @keyframes slideDown {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .alert-success {
-      background-color: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-    }
-
-    .alert-error {
-      background-color: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-    }
-
-    /* Scrollbar styling */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 10px;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 10px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(135deg, #5a67d8 0%, #6b46a0 100%);
-    }
-
-    /* Interactive elements */
-    input:focus::placeholder, textarea:focus::placeholder {
-      opacity: 0.5;
-      transition: opacity 0.2s;
-    }
-
-    .interactive-hint {
-      font-size: 11px;
-      margin-top: 6px;
-      color: #6c757d;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .interactive-hint i {
-      font-size: 12px;
-      color: #667eea;
-    }
-
-    .suggest-chip {
-      display: inline-block;
-      background: #f1f3f5;
-      border-radius: 50px;
-      padding: 4px 12px;
-      font-size: 11px;
-      margin-right: 6px;
-      margin-top: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 500;
-    }
-    .suggest-chip:hover {
-      background: linear-gradient(135deg, #667eea20, #764ba220);
-      transform: translateY(-1px);
-    }
-
-    .sync-badge {
-      background: #e9ecef;
-      border-radius: 20px;
-      font-size: 10px;
-      padding: 2px 8px;
-      margin-left: 8px;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-block;
-    }
-    .sync-badge:hover {
-      background: #667eea20;
-      color: #667eea;
-    }
-
-    .file-name-hint {
-      font-size: 11px;
-      color: #667eea;
-      margin-top: 4px;
-      display: inline-block;
-      font-weight: 500;
-      transition: 0.2s;
-    }
-  </style>
-
-<section class="cards">
-  <div class="form-container">
+        @media (max-width: 780px) {
+            .form-table td {
+                display: block;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .form-container {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="form-container">
     <div class="header">
-      <img src="{{ asset('images/logo.jpg') }}" alt="FABEC Logo" class="logo"><br>
-      <h1><span class="header-emoji">💰</span> PETTY CASH REQUEST FORM <span class="header-emoji">📋</span></h1><br>
-      <small>FIL.IMS.SOP.FIN.PCRF | TSH (Tanzanian Shillings)</small>
+        <div style="text-align: center;">
+            <img src="https://placehold.co/100x100/e6e9ff/4f46e5?text=FABEC" alt="FABEC Logo" class="logo" style="background:white; object-fit:cover;">
+        </div>
+        <h1><span class="header-emoji">💰</span> PETTY CASH REQUEST FORM <span class="header-emoji">📋</span></h1>
+        <small style="font-weight: 600; background: #eef2ff; padding: 4px 14px; border-radius: 40px;">FIL.IMS.SOP.FIN.PCRF | TSH (Tanzanian Shillings)</small>
     </div>
 
-    @if(session('success'))
-    <div class="alert alert-success">
-      {{ session('success') }}
-    </div>
-    @endif
+    <div id="dynamicAlert" style="display: none;" class="alert"></div>
 
-    @if($errors->any())
-    <div class="alert alert-error">
-      <ul style="margin: 0; padding-left: 20px;">
-        @foreach($errors->all() as $error)
-          <li>{{ $error }}</li>
-        @endforeach
-      </ul>
-    </div>
-    @endif
-
-    <form action="{{ route('requests.store') }}" method="POST" enctype="multipart/form-data" id="requestForm">
-      @csrf
-      <table class="form-table">
-        <tr>
-          <td>
-            <strong><span class="field-emoji">👤</span> REQUESTER NAME</strong>
-            <input type="text" name="request_name" id="request_name" 
-                   value="{{ old('request_name', optional(auth()->user())->tryGet('name') ?? optional(auth()->user())->email ?? '') }}" 
-                   placeholder="Enter requester name" required>
-            <div class="interactive-hint"><i class="fas fa-user-check"></i> Full name as per ID</div>
-          </td>
-          <td>
-            <strong><span class="field-emoji">📅</span> DATE</strong>
-            <input type="date" name="date" id="currentDate" value="{{ date('Y-m-d') }}" required>
-          </td>
-        </tr>
-
-        <tr>
-          <td>
-            <strong><span class="field-emoji">🏢</span> DEPARTMENT</strong>
-            <select name="department_name" id="department_name" required>
-              <option value="" disabled {{ old('department_name') ? '' : 'selected' }}>-- Select Department --</option>
-              <option value="Administration" {{ old('department_name') == 'Administration' ? 'selected' : '' }}>🏛️ Administration</option>
-              <option value="Informatics" {{ old('department_name') == 'Informatics' ? 'selected' : '' }}>💻 Informatics</option>
-              <option value="Engineering" {{ old('department_name') == 'Engineering' ? 'selected' : '' }}>🔧 Engineering</option>
-              <option value="Human Resource (HR)" {{ old('department_name') == 'Human Resource (HR)' ? 'selected' : '' }}>👥 Human Resource (HR)</option>
-              <option value="Finance" {{ old('department_name') == 'Finance' ? 'selected' : '' }}>💰 Finance</option>
-              <option value="Procurement" {{ old('department_name') == 'Procurement' ? 'selected' : '' }}>📦 Procurement</option>
-            </select>
-            <div class="interactive-hint"><i class="fas fa-building"></i> Select your department</div>
-          </td>
-          <td>
-            <strong><span class="field-emoji">📍</span> SITE/STATION</strong>
-            <input type="text" name="site" 
-                   value="{{ old('site', optional(auth()->user())->site ?? '') }}" 
-                   placeholder="Enter site or station" required>
-          </td>
-        </tr>
-
-        <tr>
-          <td>
-            <strong><span class="field-emoji">🔧</span> SERVICE CATEGORY</strong>
-            <input type="text" name="service_category" id="service_category" value="{{ old('service_category') }}" placeholder="Enter service category" required>
-            <div class="interactive-hint" id="categoryHints">
-              <i class="fas fa-tags"></i> <span>Suggestions: </span>
-              <span class="suggest-chip" data-cat="Office Supplies 📎">Office Supplies 📎</span>
-              <span class="suggest-chip" data-cat="Travel & Transport 🚖">Travel & Transport 🚖</span>
-              <span class="suggest-chip" data-cat="Maintenance 🔧">Maintenance 🔧</span>
-              <span class="suggest-chip" data-cat="Utilities 💡">Utilities 💡</span>
-            </div>
-          </td>
-          <td>
-            <strong><span class="field-emoji">💳</span> MODE OF PAYMENT</strong>
-            <select name="mode_of_payment" id="mode_of_payment" required>
-              <option value="" disabled {{ old('mode_of_payment') ? '' : 'selected' }}>-- Select Payment Method --</option>
-              <option value="Cash" {{ old('mode_of_payment') == 'Cash' ? 'selected' : '' }}>💵 Cash</option>
-              <option value="Phone" {{ old('mode_of_payment') == 'Phone' ? 'selected' : '' }}>📱 Mobile Money (Phone)</option>
-              <option value="Bank" {{ old('mode_of_payment') == 'Bank' ? 'selected' : '' }}>🏦 Bank Transfer</option>
-            </select>
-            <div class="interactive-hint"><i class="fas fa-credit-card"></i> Select preferred payment method</div>
-          </td>
-        </tr>
-
-        <!-- Conditional: Bank Name Field (shows when Bank selected) -->
-        <tr id="bankRow" class="conditional-field" style="{{ old('mode_of_payment') == 'Bank' ? '' : 'display: none;' }}">
-          <td colspan="2">
-            <strong><span class="field-emoji">🏛️</span> BANK NAME</strong>
-            <input type="text" name="bank_name" id="bank_name" value="{{ old('bank_name') }}" placeholder="Enter bank name (e.g., CRDB, NMB, NBC, ABSA)">
-            <div class="interactive-hint"><i class="fas fa-university"></i> Name of the bank for transfer</div>
-          </td>
-
-        <!-- Conditional: Phone Service Provider Field (shows when Phone selected) -->
-        <tr id="providerRow" class="conditional-field" style="{{ old('mode_of_payment') == 'Phone' ? '' : 'display: none;' }}">
-          <td colspan="2">
-            <strong><span class="field-emoji">📱</span> PHONE SERVICE PROVIDER</strong>
-            <select name="phone_provider" id="phone_provider">
-              <option value="" {{ old('phone_provider') ? '' : 'selected' }}>-- Select Provider --</option>
-              <option value="Vodacom" {{ old('phone_provider') == 'Vodacom' ? 'selected' : '' }}>📶 Vodacom</option>
-              <option value="Tigo" {{ old('phone_provider') == 'Tigo' ? 'selected' : '' }}>📶 Tigo</option>
-              <option value="Airtel" {{ old('phone_provider') == 'Airtel' ? 'selected' : '' }}>📶 Airtel</option>
-              <option value="Halotel" {{ old('phone_provider') == 'Halotel' ? 'selected' : '' }}>📶 Halotel</option>
-              <option value="TTCL" {{ old('phone_provider') == 'TTCL' ? 'selected' : '' }}>📶 TTCL</option>
-              <option value="Zantel" {{ old('phone_provider') == 'Zantel' ? 'selected' : '' }}>📶 Zantel</option>
-            </select>
-            <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Select your mobile network provider</div>
-          </td>
-
-        <tr>
-          <td>
-            <strong><span class="field-emoji">📞</span> PHONE NO</strong>
-            <input type="text" name="phone_no" value="{{ old('phone_no') }}" placeholder="+255 XXX XXX XXX" required>
-            <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Active mobile number</div>
-          </td>
-          <td>
-            <strong><span class="field-emoji">🏦</span> BANK ACCOUNT NUMBER</strong>
-            <input type="text" name="bank_no" value="{{ old('bank_no') }}" placeholder="Enter bank account number (if any)">
-            <div class="interactive-hint"><i class="fas fa-university"></i> For bank transfers</div>
-          </td>
-        </tr>
-
-        <tr>
-          <td colspan="2">
-            <strong><span class="field-emoji">📝</span> BRIEF DESCRIPTION OF THE REQUEST</strong>
-            <textarea name="description" id="description" placeholder="Describe the request in detail..." required>{{ old('description') }}</textarea>
-            <div class="interactive-hint"><i class="fas fa-pen-fancy"></i> Include purpose, quantity, and justification</div>
-          </td>
-        </tr>
-
-        <tr>
-          <td>
-            <strong><span class="field-emoji">📎</span> ATTACH PREFORMER 01</strong>
-            <input type="file" name="uploadfile1" id="file1" accept=".pdf,.jpg,.jpeg,.png">
-            <span class="file-name-hint" id="file1Name"></span>
-            <small style="color: #666; font-size: 11px;">📄 PDF, JPG, PNG (Max 10MB)</small>
-          </td>
-          <td>
-            <strong><span class="field-emoji">📎</span> ATTACH PREFORMER 02</strong>
-            <input type="file" name="uploadfile2" id="file2" accept=".pdf,.jpg,.jpeg,.png">
-            <span class="file-name-hint" id="file2Name"></span>
-            <small style="color: #666; font-size: 11px;">📄 PDF, JPG, PNG (Max 10MB)</small>
-          </td>
-        </tr>
-
-        <tr>
-          <td colspan="2">
-            <strong><span class="field-emoji">💰</span> AMOUNT (TSH)</strong>
-            <input type="number" step="0.01" name="total_amount" id="total_amount" value="{{ old('total_amount') }}" placeholder="Enter amount in Tanzanian Shillings" required>
-            <div class="interactive-hint"><i class="fas fa-coins"></i> <span id="amountPreview"></span> Currency: TSH (Tanzanian Shillings) <strong>/=</strong></div>
-          </td>
-        </tr>
-
-        <tr>
-          <td colspan="2">
-            <strong><span class="field-emoji">🔤</span> AMOUNT IN WORDS</strong>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <input type="text" name="words_amount" id="words_amount" value="{{ old('words_amount') }}" placeholder="e.g., Five Thousand Shillings Only" required style="flex:1">
-              <span class="sync-badge" id="autoConvertBtn"><i class="fas fa-sync-alt"></i> Auto-convert</span>
-            </div>
-            <div class="interactive-hint"><i class="fas fa-language"></i> Amount in words must match the numeric amount in TSH.</div>
-          </td>
-        </tr>
-
-        <tr>
-          <td colspan="2" class="submit-row">
-            <button type="submit" name="submit" class="submit-btn" id="submitBtn">
-              🧾 SUBMIT PETTY CASH REQUEST 💰
-            </button>
-          </td>
-        </tr>
-      </table>
-
-      <div class="footer-text">
-        <em>Revision status: 03 | Effective date: September 2022 | Page 1 of 1 | 💱 All amounts in Tanzanian Shillings (TSH /=)</em>
-      </div>
+    <form action="#" method="POST" enctype="multipart/form-data" id="requestForm">
+        <table class="form-table">
+            <!-- Row 1: Requester + Date -->
+            <tr>
+                <td>
+                    <strong><span class="field-emoji">👤</span> REQUESTER NAME</strong>
+                    <input type="text" name="request_name" id="request_name" value="John Mbwambo" placeholder="Full name as per ID" required>
+                    <div class="interactive-hint"><i class="fas fa-id-card"></i> Enter your legal full name</div>
+                </td>
+                <td>
+                    <strong><span class="field-emoji">📅</span> DATE</strong>
+                    <input type="date" name="date" id="currentDate" value="2026-06-15" required>
+                </td>
+            </tr>
+            <!-- Department + Site -->
+            <tr>
+                <td>
+                    <strong><span class="field-emoji">🏢</span> DEPARTMENT</strong>
+                    <select name="department_name" id="department_name" required>
+                        <option value="" disabled>-- Select Department --</option>
+                        <option value="Administration" selected>🏛️ Administration</option>
+                        <option value="Informatics">💻 Informatics</option>
+                        <option value="Engineering">🔧 Engineering</option>
+                        <option value="Human Resource (HR)">👥 Human Resource (HR)</option>
+                        <option value="Finance">💰 Finance</option>
+                        <option value="Procurement">📦 Procurement</option>
+                    </select>
+                </td>
+                <td>
+                    <strong><span class="field-emoji">📍</span> SITE/STATION</strong>
+                    <input type="text" name="site" value="Dar es Salaam - HQ" placeholder="Site or station" required>
+                </td>
+            </tr>
+            <!-- Service Category + Mode of Payment -->
+            <tr>
+                <td>
+                    <strong><span class="field-emoji">🔧</span> SERVICE CATEGORY</strong>
+                    <input type="text" name="service_category" id="service_category" value="Office Supplies 📎" placeholder="Service category" required>
+                    <div class="interactive-hint">
+                        <i class="fas fa-tags"></i> Suggestions:
+                        <span class="suggest-chip" data-cat="Office Supplies 📎">Office Supplies 📎</span>
+                        <span class="suggest-chip" data-cat="Travel & Transport 🚖">Travel & Transport 🚖</span>
+                        <span class="suggest-chip" data-cat="Maintenance 🔧">Maintenance 🔧</span>
+                        <span class="suggest-chip" data-cat="Utilities 💡">Utilities 💡</span>
+                    </div>
+                </td>
+                <td>
+                    <strong><span class="field-emoji">💳</span> MODE OF PAYMENT</strong>
+                    <select name="mode_of_payment" id="mode_of_payment" required>
+                        <option value="" disabled>-- Select Payment Method --</option>
+                        <option value="Cash">💵 Cash</option>
+                        <option value="Phone" selected>📱 Mobile Money (Phone)</option>
+                        <option value="Bank">🏦 Bank Transfer</option>
+                    </select>
+                </td>
+            </tr>
+            
+            <!-- Conditional: Bank Name Row (appears only when Bank is selected) -->
+            <tr id="bankNameRow" class="conditional-field" style="display: none;">
+                <td colspan="2">
+                    <strong><span class="field-emoji">🏛️</span> BANK NAME</strong>
+                    <input type="text" name="bank_name" id="bank_name" placeholder="e.g., CRDB, NMB, NBC, ABSA">
+                    <div class="interactive-hint"><i class="fas fa-university"></i> Required for bank transfers</div>
+                </td>
+            </tr>
+            
+            <!-- Conditional: Phone Service Provider Row (appears only when Phone is selected) -->
+            <tr id="providerRow" class="conditional-field">
+                <td colspan="2">
+                    <strong><span class="field-emoji">📱</span> PHONE SERVICE PROVIDER</strong>
+                    <select name="phone_provider" id="phone_provider">
+                        <option value="" disabled>-- Select Provider --</option>
+                        <option value="Vodacom" selected>📶 Vodacom</option>
+                        <option value="Tigo">📶 Tigo</option>
+                        <option value="Airtel">📶 Airtel</option>
+                        <option value="Halotel">📶 Halotel</option>
+                        <option value="TTCL">📶 TTCL</option>
+                        <option value="Zantel">📶 Zantel</option>
+                    </select>
+                    <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Required for mobile money payments</div>
+                </td>
+            </tr>
+            
+            <!-- Phone No (always visible) + BANK ACCOUNT NUMBER (dynamically appears only for Bank) -->
+            <tr>
+                <td>
+                    <strong><span class="field-emoji">📞</span> PHONE NO</strong>
+                    <input type="text" name="phone_no" value="+255 712 345 678" placeholder="+255 XXX XXX XXX" required>
+                    <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Active mobile number</div>
+                </td>
+                <td id="bankAccountCell" class="bank-account-cell" style="display: none;">
+                    <!-- Bank Account Number field - ONLY visible when Mode of Payment = Bank -->
+                    <div id="bankAccountWrapper">
+                        <strong><span class="field-emoji">🏦</span> BANK ACCOUNT NUMBER</strong>
+                        <input type="text" name="bank_no" id="bank_no" value="" placeholder="Enter bank account number">
+                        <div class="interactive-hint" id="bankAccountHint"><i class="fas fa-university"></i> Required for bank transfers only</div>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- Description -->
+            <tr>
+                <td colspan="2">
+                    <strong><span class="field-emoji">📝</span> BRIEF DESCRIPTION OF THE REQUEST</strong>
+                    <textarea name="description" placeholder="Describe purpose, quantity, justification..." required>Purchase of stationery: notebooks, pens, printer cartridges for monthly office use.</textarea>
+                </td>
+            </tr>
+            
+            <!-- Attachments -->
+            <tr>
+                <td>
+                    <strong><span class="field-emoji">📎</span> ATTACH PREFORMER 01</strong>
+                    <input type="file" name="uploadfile1" id="file1" accept=".pdf,.jpg,.jpeg,.png">
+                    <span class="file-name-hint" id="file1Name"></span>
+                </td>
+                <td>
+                    <strong><span class="field-emoji">📎</span> ATTACH PREFORMER 02</strong>
+                    <input type="file" name="uploadfile2" id="file2" accept=".pdf,.jpg,.jpeg,.png">
+                    <span class="file-name-hint" id="file2Name"></span>
+                </td>
+            </tr>
+            
+            <!-- Amount TSH -->
+            <tr>
+                <td colspan="2">
+                    <strong><span class="field-emoji">💰</span> AMOUNT (TSH)</strong>
+                    <input type="number" step="0.01" name="total_amount" id="total_amount" value="275000.00" placeholder="Tanzanian Shillings" required>
+                    <div class="interactive-hint"><i class="fas fa-coins"></i> <span id="amountPreview">275,000 TSH /=</span> | Currency: Tanzanian Shillings</div>
+                </td>
+            </tr>
+            
+            <!-- Amount in Words + auto-convert -->
+            <tr>
+                <td colspan="2">
+                    <strong><span class="field-emoji">🔤</span> AMOUNT IN WORDS</strong>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                        <input type="text" name="words_amount" id="words_amount" value="Two Hundred Seventy Five Thousand Tanzanian Shillings Only" placeholder="Amount in words" required style="flex:3">
+                        <span class="sync-badge" id="autoConvertBtn"><i class="fas fa-sync-alt"></i> Auto-convert</span>
+                    </div>
+                    <div class="interactive-hint"><i class="fas fa-language"></i> Must match numeric TSH value</div>
+                </td>
+            </tr>
+            
+            <!-- submit row -->
+            <tr>
+                <td colspan="2" class="submit-row">
+                    <button type="submit" name="submit" class="submit-btn" id="submitBtn">
+                        🧾 SUBMIT PETTY CASH REQUEST 💰
+                    </button>
+                </td>
+            </tr>
+        </table>
+        <div class="footer-text">
+            <em>Revision status: 03 | Effective date: September 2022 | Page 1 of 1 | 💱 All amounts in Tanzanian Shillings (TSH /=)</em>
+        </div>
     </form>
-  </div>
-</section>
+</div>
 
 <script>
-  // Ensure date field is always set to current date
-  const dateInput = document.getElementById('currentDate');
-  if (dateInput && !dateInput.value) {
-    const today = new Date().toISOString().split('T')[0];
-    dateInput.value = today;
-  }
+    (function() {
+        // Set today's date if empty
+        const dateField = document.getElementById('currentDate');
+        if (dateField && !dateField.value) {
+            dateField.value = new Date().toISOString().split('T')[0];
+        }
 
-  // Conditional field logic for Mode of Payment
-  const modeOfPayment = document.getElementById('mode_of_payment');
-  const bankRow = document.getElementById('bankRow');
-  const providerRow = document.getElementById('providerRow');
-  const bankNameInput = document.getElementById('bank_name');
-  const phoneProviderSelect = document.getElementById('phone_provider');
+        // DOM elements for conditional logic
+        const modeSelect = document.getElementById('mode_of_payment');
+        const bankNameRow = document.getElementById('bankNameRow');
+        const providerRow = document.getElementById('providerRow');
+        const bankNameInput = document.getElementById('bank_name');
+        const phoneProviderSelect = document.getElementById('phone_provider');
+        
+        // Bank Account Number cell (the entire <td> that contains the bank account field)
+        const bankAccountCell = document.getElementById('bankAccountCell');
+        const bankNoInput = document.getElementById('bank_no');
+        const bankAccountHint = document.getElementById('bankAccountHint');
+        
+        // Function to toggle ALL bank-related fields (Bank Name row + Bank Account Number cell)
+        function togglePaymentFields() {
+            const mode = modeSelect.value;
+            
+            if (mode === 'Bank') {
+                // Show Bank Name row
+                bankNameRow.style.display = 'table-row';
+                // Hide Phone Provider row
+                providerRow.style.display = 'none';
+                // Bank Name becomes required
+                bankNameInput.required = true;
+                phoneProviderSelect.required = false;
+                phoneProviderSelect.value = '';
+                
+                // --- SHOW BANK ACCOUNT NUMBER CELL (the entire <td>) ---
+                if (bankAccountCell) {
+                    bankAccountCell.style.display = 'table-cell';
+                }
+                // Make bank account number required
+                bankNoInput.required = true;
+                if (bankAccountHint) {
+                    bankAccountHint.innerHTML = '<i class="fas fa-university"></i> Required: Enter your bank account number for transfer';
+                    bankAccountHint.style.background = '#fef3c7';
+                }
+                bankNoInput.placeholder = "Enter bank account number (required)";
+                
+            } else if (mode === 'Phone') {
+                // Show Phone Provider row, hide Bank Name row
+                bankNameRow.style.display = 'none';
+                providerRow.style.display = 'table-row';
+                bankNameInput.required = false;
+                phoneProviderSelect.required = true;
+                bankNameInput.value = '';
+                
+                // --- HIDE BANK ACCOUNT NUMBER CELL ---
+                if (bankAccountCell) {
+                    bankAccountCell.style.display = 'none';
+                }
+                bankNoInput.required = false;
+                bankNoInput.value = ''; // clear value when hidden
+                if (bankAccountHint) {
+                    bankAccountHint.innerHTML = '<i class="fas fa-university"></i> Not needed for mobile money payments';
+                    bankAccountHint.style.background = '#f1f5f9';
+                }
+                
+            } else { // Cash or any other
+                bankNameRow.style.display = 'none';
+                providerRow.style.display = 'none';
+                bankNameInput.required = false;
+                phoneProviderSelect.required = false;
+                bankNameInput.value = '';
+                phoneProviderSelect.value = '';
+                
+                // --- HIDE BANK ACCOUNT NUMBER CELL for Cash ---
+                if (bankAccountCell) {
+                    bankAccountCell.style.display = 'none';
+                }
+                bankNoInput.required = false;
+                bankNoInput.value = '';
+                if (bankAccountHint) {
+                    bankAccountHint.innerHTML = '<i class="fas fa-university"></i> Bank account number only required for bank transfers';
+                    bankAccountHint.style.background = '#f1f5f9';
+                }
+            }
+        }
+        
+        // Initialize event listener and initial state
+        if (modeSelect) {
+            modeSelect.addEventListener('change', togglePaymentFields);
+            // Run on page load to set correct initial state (default is "Phone" selected)
+            togglePaymentFields();
+        }
+        
+        // File name preview
+        const file1 = document.getElementById('file1');
+        const file2 = document.getElementById('file2');
+        const file1NameSpan = document.getElementById('file1Name');
+        const file2NameSpan = document.getElementById('file2Name');
+        if(file1) {
+            file1.addEventListener('change', (e) => {
+                const name = e.target.files[0]?.name || '';
+                file1NameSpan.innerHTML = name ? `📎 ${name}` : '';
+            });
+        }
+        if(file2) {
+            file2.addEventListener('change', (e) => {
+                const name = e.target.files[0]?.name || '';
+                file2NameSpan.innerHTML = name ? `📎 ${name}` : '';
+            });
+        }
 
-  function toggleConditionalFields() {
-    const selectedMode = modeOfPayment.value;
-    
-    if (selectedMode === 'Bank') {
-      bankRow.style.display = 'table-row';
-      providerRow.style.display = 'none';
-      bankNameInput.required = true;
-      phoneProviderSelect.required = false;
-      phoneProviderSelect.value = '';
-    } else if (selectedMode === 'Phone') {
-      bankRow.style.display = 'none';
-      providerRow.style.display = 'table-row';
-      bankNameInput.required = false;
-      phoneProviderSelect.required = true;
-      bankNameInput.value = '';
-    } else {
-      bankRow.style.display = 'none';
-      providerRow.style.display = 'none';
-      bankNameInput.required = false;
-      phoneProviderSelect.required = false;
-      bankNameInput.value = '';
-      phoneProviderSelect.value = '';
-    }
-  }
+        // AMOUNT TO WORDS (Tanzanian Shillings & Cents)
+        function numberToWordsTsh(num) {
+            if (num === null || num === '' || isNaN(num)) return '';
+            let number = parseFloat(num);
+            if (isNaN(number)) return '';
+            const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+            const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 
-  modeOfPayment.addEventListener('change', toggleConditionalFields);
-  
-  // Run on page load to set correct state based on old input
-  toggleConditionalFields();
+            function convertHundreds(n) {
+                let str = '';
+                let hundred = Math.floor(n / 100);
+                if (hundred > 0) {
+                    str += ones[hundred] + ' Hundred ';
+                    n %= 100;
+                }
+                if (n >= 10 && n <= 19) {
+                    str += teens[n - 10] + ' ';
+                } else {
+                    let ten = Math.floor(n / 10);
+                    if (ten > 0) str += tens[ten] + ' ';
+                    let unit = n % 10;
+                    if (unit > 0) str += ones[unit] + ' ';
+                }
+                return str.trim();
+            }
 
-  // Add loading state to submit button with full bar animation
-  const form = document.getElementById('requestForm');
-  const submitBtn = document.getElementById('submitBtn');
+            let integerPart = Math.floor(number);
+            let decimalPart = Math.round((number - integerPart) * 100);
+            if (decimalPart === 100) { integerPart++; decimalPart = 0; }
 
-  form.addEventListener('submit', function(e) {
-    // Validate conditional required fields
-    const selectedMode = modeOfPayment.value;
-    if (selectedMode === 'Bank' && (!bankNameInput.value || bankNameInput.value.trim() === '')) {
-      e.preventDefault();
-      alert('🏦 Please enter the bank name for bank transfer.');
-      bankNameInput.focus();
-      return false;
-    }
-    if (selectedMode === 'Phone' && (!phoneProviderSelect.value || phoneProviderSelect.value === '')) {
-      e.preventDefault();
-      alert('📱 Please select your phone service provider for mobile money payment.');
-      phoneProviderSelect.focus();
-      return false;
-    }
-    
-    // Change button to loading state
-    submitBtn.classList.add('loading');
-    submitBtn.innerHTML = '<span class="spinner-icon"></span> SUBMITTING... 💰';
-    submitBtn.disabled = true;
-  });
+            let words = '';
+            if (integerPart === 0) {
+                words = 'Zero';
+            } else {
+                let millions = Math.floor(integerPart / 1000000);
+                let remainderAfterMillion = integerPart % 1000000;
+                let thousands = Math.floor(remainderAfterMillion / 1000);
+                let remainder = remainderAfterMillion % 1000;
+                if (millions > 0) {
+                    words += convertHundreds(millions) + ' Million ';
+                }
+                if (thousands > 0) {
+                    words += convertHundreds(thousands) + ' Thousand ';
+                }
+                if (remainder > 0) {
+                    words += convertHundreds(remainder);
+                }
+            }
+            words = words.trim() + ' Tanzanian Shillings';
+            if (decimalPart > 0) {
+                words += ' and ' + convertHundreds(decimalPart) + ' Cents';
+            } else {
+                words += ' Only';
+            }
+            return words.charAt(0).toUpperCase() + words.slice(1);
+        }
 
-  // File name display with emoji
-  document.getElementById('file1')?.addEventListener('change', function(e) {
-    const fileName = e.target.files[0]?.name || '';
-    document.getElementById('file1Name').innerHTML = fileName ? `📎 ${fileName}` : '';
-  });
-  document.getElementById('file2')?.addEventListener('change', function(e) {
-    const fileName = e.target.files[0]?.name || '';
-    document.getElementById('file2Name').innerHTML = fileName ? `📎 ${fileName}` : '';
-  });
+        const amountInput = document.getElementById('total_amount');
+        const wordsInput = document.getElementById('words_amount');
+        const amountPreviewSpan = document.getElementById('amountPreview');
 
-  // Amount to Words Converter (Tanzanian Shillings)
-  function numberToWords(num) {
-    if (num === null || num === '' || isNaN(num)) return '';
-    let number = parseFloat(num);
-    if (isNaN(number)) return '';
-    
-    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-    const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        function updatePreviewAndWords() {
+            let val = amountInput.value;
+            if (val && !isNaN(val) && val !== '') {
+                let numeric = parseFloat(val);
+                amountPreviewSpan.innerHTML = `<i class="fas fa-chart-line"></i> ${numeric.toLocaleString()} TSH (/=)`;
+                if (wordsInput && (!wordsInput.value || wordsInput.value.trim() === '')) {
+                    wordsInput.value = numberToWordsTsh(val);
+                }
+            } else {
+                amountPreviewSpan.innerHTML = `<i class="fas fa-coins"></i> Enter amount in TSH`;
+            }
+        }
 
-    function convertHundreds(n) {
-      let str = '';
-      let hundred = Math.floor(n / 100);
-      if (hundred > 0) {
-        str += ones[hundred] + ' Hundred ';
-        n %= 100;
-      }
-      if (n >= 10 && n <= 19) {
-        str += teens[n - 10] + ' ';
-      } else {
-        let ten = Math.floor(n / 10);
-        if (ten > 0) str += tens[ten] + ' ';
-        let unit = n % 10;
-        if (unit > 0) str += ones[unit] + ' ';
-      }
-      return str.trim();
-    }
+        if(amountInput) {
+            amountInput.addEventListener('input', function() {
+                updatePreviewAndWords();
+            });
+        }
 
-    let integerPart = Math.floor(number);
-    let decimalPart = Math.round((number - integerPart) * 100);
-    if (decimalPart === 100) { integerPart++; decimalPart = 0; }
+        // Auto-convert button
+        const autoBtn = document.getElementById('autoConvertBtn');
+        if(autoBtn) {
+            autoBtn.addEventListener('click', function() {
+                if(amountInput.value && !isNaN(amountInput.value) && amountInput.value !== '') {
+                    let converted = numberToWordsTsh(amountInput.value);
+                    wordsInput.value = converted;
+                    wordsInput.style.borderColor = "#10b981";
+                    wordsInput.style.backgroundColor = "#f0fdf4";
+                    setTimeout(() => {
+                        wordsInput.style.borderColor = "";
+                        wordsInput.style.backgroundColor = "";
+                    }, 600);
+                } else {
+                    alert("⚠️ Please enter a valid numeric amount in TSH before converting.");
+                }
+            });
+        }
 
-    let words = '';
-    if (integerPart === 0) {
-      words = 'Zero';
-    } else {
-      let millions = Math.floor(integerPart / 1000000);
-      let remainderAfterMillion = integerPart % 1000000;
-      let thousands = Math.floor(remainderAfterMillion / 1000);
-      let remainder = remainderAfterMillion % 1000;
-      
-      if (millions > 0) {
-        words += convertHundreds(millions) + ' Million ';
-      }
-      if (thousands > 0) {
-        words += convertHundreds(thousands) + ' Thousand ';
-      }
-      if (remainder > 0) {
-        words += convertHundreds(remainder);
-      }
-    }
-    words = words.trim() + ' Tanzanian Shillings';
-    if (decimalPart > 0) {
-      words += ' and ' + convertHundreds(decimalPart) + ' Cents';
-    } else {
-      words += ' Only';
-    }
-    return words.charAt(0).toUpperCase() + words.slice(1);
-  }
+        // Suggestion chips for service category
+        const chips = document.querySelectorAll('.suggest-chip');
+        const serviceCat = document.getElementById('service_category');
+        chips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                const catVal = this.getAttribute('data-cat');
+                if(serviceCat) {
+                    serviceCat.value = catVal;
+                    serviceCat.style.border = "2px solid #a855f7";
+                    setTimeout(() => serviceCat.style.border = "", 500);
+                }
+            });
+        });
 
-  const amountInput = document.getElementById('total_amount');
-  const wordsInput = document.getElementById('words_amount');
-  const amountPreview = document.getElementById('amountPreview');
+        // Form submission with validation (including bank account number when visible)
+        const form = document.getElementById('requestForm');
+        const submitBtn = document.getElementById('submitBtn');
 
-  function updateAmountPreview() {
-    let val = amountInput.value;
-    if (val && !isNaN(val) && val !== '') {
-      amountPreview.innerHTML = `<i class="fas fa-chart-line"></i> Amount entered: ${parseFloat(val).toLocaleString()} TSH (/=)`;
-    } else {
-      amountPreview.innerHTML = '';
-    }
-  }
-
-  amountInput.addEventListener('input', function() {
-    updateAmountPreview();
-    if (!wordsInput.value || wordsInput.value.trim() === '') {
-      let words = numberToWords(amountInput.value);
-      if (words && words !== '') wordsInput.value = words;
-    }
-  });
-
-  document.getElementById('autoConvertBtn')?.addEventListener('click', function() {
-    if (amountInput.value && !isNaN(amountInput.value) && amountInput.value !== '') {
-      let converted = numberToWords(amountInput.value);
-      wordsInput.value = converted;
-      wordsInput.style.borderColor = "#667eea";
-      setTimeout(() => wordsInput.style.borderColor = "", 800);
-    } else {
-      alert("💰 Please enter a valid numeric amount in TSH first.");
-    }
-  });
-
-  // Service category suggestion chips
-  const chips = document.querySelectorAll('.suggest-chip');
-  const serviceCatInput = document.getElementById('service_category');
-  chips.forEach(chip => {
-    chip.addEventListener('click', function() {
-      const value = this.getAttribute('data-cat');
-      serviceCatInput.value = value;
-      serviceCatInput.focus();
-      serviceCatInput.style.borderColor = "#764ba2";
-      setTimeout(() => serviceCatInput.style.borderColor = "", 400);
-    });
-  });
-
-  window.addEventListener('load', function() {
-    updateAmountPreview();
-    if(amountInput.value && amountInput.value !== '') {
-      let words = numberToWords(amountInput.value);
-      if(words && wordsInput.value === '') wordsInput.value = words;
-    }
-  });
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const selectedMode = modeSelect.value;
+            
+            // Validate Bank Name if Bank mode selected
+            if (selectedMode === 'Bank' && (!bankNameInput.value || bankNameInput.value.trim() === '')) {
+                alert('🏦 ERROR: Please enter the bank name for bank transfer.');
+                bankNameInput.focus();
+                return;
+            }
+            // Validate Phone Provider if Phone mode selected
+            if (selectedMode === 'Phone' && (!phoneProviderSelect.value || phoneProviderSelect.value === '')) {
+                alert('📱 ERROR: Please select your phone service provider for mobile money.');
+                phoneProviderSelect.focus();
+                return;
+            }
+            // Validate Bank Account Number ONLY when mode is Bank and the field is visible
+            if (selectedMode === 'Bank') {
+                if (!bankNoInput.value || bankNoInput.value.trim() === '') {
+                    alert('🏦 ERROR: Bank Account Number is required for bank transfers. Please enter your account number.');
+                    bankNoInput.focus();
+                    return;
+                }
+            }
+            
+            // Validate amount vs words consistency (warning but allow)
+            const amountVal = amountInput.value;
+            const wordsVal = wordsInput.value;
+            if (amountVal && wordsVal) {
+                const generatedWords = numberToWordsTsh(amountVal);
+                if (generatedWords !== wordsVal.trim() && wordsVal.trim() !== '') {
+                    if (!confirm("⚠️ Amount in words does not match the numeric amount exactly. Do you want to auto-correct before submitting?")) {
+                        // proceed anyway
+                    } else {
+                        wordsInput.value = generatedWords;
+                    }
+                }
+            }
+            
+            // Loading state
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<span class="spinner-icon"></span> SUBMITTING REQUEST ...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                const alertBox = document.getElementById('dynamicAlert');
+                if(alertBox) {
+                    alertBox.style.display = 'block';
+                    alertBox.className = 'alert alert-success';
+                    alertBox.innerHTML = '<i class="fas fa-check-circle"></i> ✅ Petty cash request submitted successfully! (DEMO) All fields validated including bank account number.';
+                    setTimeout(() => {
+                        alertBox.style.display = 'none';
+                    }, 4000);
+                } else {
+                    alert("✅ [DEMO] Petty Cash Request submitted. Bank account validation passed.");
+                }
+                submitBtn.classList.remove('loading');
+                submitBtn.innerHTML = '🧾 SUBMIT PETTY CASH REQUEST 💰';
+                submitBtn.disabled = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1300);
+        });
+        
+        // Initial preview
+        updatePreviewAndWords();
+        if(amountInput.value && (!wordsInput.value || wordsInput.value.trim() === "")) {
+            wordsInput.value = numberToWordsTsh(amountInput.value);
+        }
+        
+        // Add required indicator stars for visual emphasis
+        document.querySelectorAll('strong').forEach(strong => {
+            let parentCell = strong.closest('td');
+            if(parentCell) {
+                let requiredInput = parentCell.querySelector('input[required], select[required], textarea[required]');
+                if(requiredInput && !strong.querySelector('.req-star')) {
+                    let starSpan = document.createElement('span');
+                    starSpan.textContent = ' *';
+                    starSpan.style.color = '#dc2626';
+                    starSpan.style.fontWeight = 'bold';
+                    starSpan.classList.add('req-star');
+                    strong.appendChild(starSpan);
+                }
+            }
+        });
+    })();
 </script>
-
-@endsection
+</body>
+</html>

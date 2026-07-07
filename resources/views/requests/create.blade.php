@@ -80,6 +80,46 @@
       100% { transform: translate(40px, 30px) scale(1.2); }
   }
 
+  /* ============================================================
+     BACK BUTTON
+  ============================================================ */
+  .back-button-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+  }
+
+  .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: rgba(108, 117, 125, 0.8);
+      backdrop-filter: blur(10px);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .btn-back:hover {
+      background: rgba(90, 98, 104, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(108, 117, 125, 0.3);
+      color: white;
+      text-decoration: none;
+      border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-back i {
+      font-size: 1rem;
+  }
+
   /* ========== FORM CONTAINER - Glass Morphism ========== */
   .form-container {
       position: relative;
@@ -124,7 +164,7 @@
   }
 
   .logo {
-      max-width: 80px;
+      max-width: 120px;
       margin-bottom: 15px;
       border-radius: 50%;
       box-shadow: 0 4px 20px rgba(0, 200, 255, 0.2);
@@ -254,6 +294,7 @@
   input[type="text"],
   input[type="date"],
   input[type="number"],
+  input[type="email"],
   textarea,
   input[type="file"],
   select {
@@ -539,6 +580,15 @@
 
   /* ========== RESPONSIVE DESIGN ========== */
   @media (max-width: 768px) {
+      .back-button-container {
+          flex-direction: column;
+      }
+      
+      .btn-back {
+          width: 100%;
+          justify-content: center;
+      }
+      
       .form-container {
           padding: 1.2rem;
           width: 98%;
@@ -566,7 +616,7 @@
       }
 
       .logo {
-          max-width: 60px;
+          max-width: 90px;
       }
 
       .submit-btn {
@@ -591,6 +641,10 @@
       .suggest-chip {
           font-size: 0.65rem;
           padding: 3px 10px;
+      }
+
+      .logo {
+          max-width: 80px;
       }
   }
 
@@ -620,6 +674,15 @@
 
 <section class="cards">
   <div class="form-container">
+    <!-- ============================================================
+         BACK BUTTON
+    ============================================================ -->
+    <div class="back-button-container">
+        <a href="{{ route('hr.index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
     <div class="header">
       <img src="{{ asset('images/logo.jpg') }}" alt="FABEC Logo" class="logo"><br>
       <h1><span class="header-emoji">💰</span> PETTY CASH REQUEST FORM <span class="header-emoji">📋</span></h1><br>
@@ -645,6 +708,7 @@
     <form action="{{ route('requests.store') }}" method="POST" enctype="multipart/form-data" id="requestForm">
       @csrf
       <table class="form-table">
+        <!-- Row 1: Requester Name & Date -->
         <tr>
           <td>
             <strong><span class="field-emoji">👤</span> REQUESTER NAME</strong>
@@ -659,6 +723,7 @@
           </td>
         </tr>
 
+        <!-- Row 2: Department & Site/Station -->
         <tr>
           <td>
             <strong><span class="field-emoji">🏢</span> DEPARTMENT</strong>
@@ -678,9 +743,11 @@
             <input type="text" name="site" 
                    value="{{ old('site', optional(auth()->user())->site ?? '') }}" 
                    placeholder="Enter site or station" required>
+            <div class="interactive-hint"><i class="fas fa-map-marker-alt"></i> Your work location</div>
           </td>
         </tr>
 
+        <!-- Row 3: Service Category & Mode of Payment -->
         <tr>
           <td>
             <strong><span class="field-emoji">🔧</span> SERVICE CATEGORY</strong>
@@ -705,15 +772,25 @@
           </td>
         </tr>
 
-        <!-- Conditional: Bank Name Field (shows when Bank selected) -->
+        <!-- Row 4: Bank Name (Conditional - shows when Bank selected) -->
         <tr id="bankRow" class="conditional-field" style="{{ old('mode_of_payment') == 'Bank' ? '' : 'display: none;' }}">
           <td colspan="2">
             <strong><span class="field-emoji">🏛️</span> BANK NAME</strong>
             <input type="text" name="bank_name" id="bank_name" value="{{ old('bank_name') }}" placeholder="Enter bank name (e.g., CRDB, NMB, NBC, ABSA)">
             <div class="interactive-hint"><i class="fas fa-university"></i> Name of the bank for transfer</div>
           </td>
+        </tr>
 
-        <!-- Conditional: Phone Service Provider Field (shows when Phone selected) -->
+        <!-- Row 5: Bank Account Number (Conditional - shows when Bank selected) -->
+        <tr id="bankAccountRow" class="conditional-field" style="{{ old('mode_of_payment') == 'Bank' ? '' : 'display: none;' }}">
+          <td colspan="2">
+            <strong><span class="field-emoji">🏦</span> BANK ACCOUNT NUMBER</strong>
+            <input type="text" name="bank_no" id="bank_no" value="{{ old('bank_no') }}" placeholder="Enter bank account number">
+            <div class="interactive-hint"><i class="fas fa-university"></i> Required for bank transfers only</div>
+          </td>
+        </tr>
+
+        <!-- Row 6: Phone Service Provider (Conditional - shows when Phone selected) -->
         <tr id="providerRow" class="conditional-field" style="{{ old('mode_of_payment') == 'Phone' ? '' : 'display: none;' }}">
           <td colspan="2">
             <strong><span class="field-emoji">📱</span> PHONE SERVICE PROVIDER</strong>
@@ -728,7 +805,9 @@
             </select>
             <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Select your mobile network provider</div>
           </td>
+        </tr>
 
+        <!-- Row 7: Phone No & Description (Full width) -->
         <tr>
           <td>
             <strong><span class="field-emoji">📞</span> PHONE NO</strong>
@@ -736,20 +815,13 @@
             <div class="interactive-hint"><i class="fas fa-mobile-alt"></i> Active mobile number</div>
           </td>
           <td>
-            <strong><span class="field-emoji">🏦</span> BANK ACCOUNT NUMBER</strong>
-            <input type="text" name="bank_no" value="{{ old('bank_no') }}" placeholder="Enter bank account number (if any)">
-            <div class="interactive-hint"><i class="fas fa-university"></i> For bank transfers</div>
+            <strong><span class="field-emoji">📝</span> BRIEF DESCRIPTION</strong>
+            <textarea name="description" id="description" placeholder="Brief description..." required>{{ old('description') }}</textarea>
+            <div class="interactive-hint"><i class="fas fa-pen-fancy"></i> Purpose, quantity, and justification</div>
           </td>
         </tr>
 
-        <tr>
-          <td colspan="2">
-            <strong><span class="field-emoji">📝</span> BRIEF DESCRIPTION OF THE REQUEST</strong>
-            <textarea name="description" id="description" placeholder="Describe the request in detail..." required>{{ old('description') }}</textarea>
-            <div class="interactive-hint"><i class="fas fa-pen-fancy"></i> Include purpose, quantity, and justification</div>
-          </td>
-        </tr>
-
+        <!-- Row 8: Attachments -->
         <tr>
           <td>
             <strong><span class="field-emoji">📎</span> ATTACH PREFORMER 01</strong>
@@ -765,6 +837,7 @@
           </td>
         </tr>
 
+        <!-- Row 9: Amount -->
         <tr>
           <td colspan="2">
             <strong><span class="field-emoji">💰</span> AMOUNT (TSH)</strong>
@@ -773,6 +846,7 @@
           </td>
         </tr>
 
+        <!-- Row 10: Amount in Words -->
         <tr>
           <td colspan="2">
             <strong><span class="field-emoji">🔤</span> AMOUNT IN WORDS</strong>
@@ -784,6 +858,7 @@
           </td>
         </tr>
 
+        <!-- Row 11: Submit Button -->
         <tr>
           <td colspan="2" class="submit-row">
             <button type="submit" name="submit" class="submit-btn" id="submitBtn">
@@ -811,35 +886,53 @@
   // Conditional field logic for Mode of Payment
   const modeOfPayment = document.getElementById('mode_of_payment');
   const bankRow = document.getElementById('bankRow');
+  const bankAccountRow = document.getElementById('bankAccountRow');
   const providerRow = document.getElementById('providerRow');
   const bankNameInput = document.getElementById('bank_name');
+  const bankNoInput = document.getElementById('bank_no');
   const phoneProviderSelect = document.getElementById('phone_provider');
 
   function toggleConditionalFields() {
     const selectedMode = modeOfPayment.value;
     
     if (selectedMode === 'Bank') {
+      // Show bank name and bank account number as full rows
       bankRow.style.display = 'table-row';
+      bankAccountRow.style.display = 'table-row';
       providerRow.style.display = 'none';
       bankNameInput.required = true;
+      if (bankNoInput) bankNoInput.required = true;
       phoneProviderSelect.required = false;
       phoneProviderSelect.value = '';
     } else if (selectedMode === 'Phone') {
+      // Show phone provider, hide bank fields
       bankRow.style.display = 'none';
+      bankAccountRow.style.display = 'none';
       providerRow.style.display = 'table-row';
       bankNameInput.required = false;
+      if (bankNoInput) {
+        bankNoInput.required = false;
+        bankNoInput.value = ''; // Clear bank account number
+      }
       phoneProviderSelect.required = true;
-      bankNameInput.value = '';
+      bankNameInput.value = ''; // Clear bank name
     } else {
+      // Cash or no selection - hide both
       bankRow.style.display = 'none';
+      bankAccountRow.style.display = 'none';
       providerRow.style.display = 'none';
       bankNameInput.required = false;
+      if (bankNoInput) {
+        bankNoInput.required = false;
+        bankNoInput.value = ''; // Clear bank account number
+      }
       phoneProviderSelect.required = false;
-      bankNameInput.value = '';
+      bankNameInput.value = ''; // Clear bank name
       phoneProviderSelect.value = '';
     }
   }
 
+  // Add event listener for mode of payment changes
   modeOfPayment.addEventListener('change', toggleConditionalFields);
   
   // Run on page load to set correct state based on old input
@@ -852,17 +945,29 @@
   form.addEventListener('submit', function(e) {
     // Validate conditional required fields
     const selectedMode = modeOfPayment.value;
-    if (selectedMode === 'Bank' && (!bankNameInput.value || bankNameInput.value.trim() === '')) {
-      e.preventDefault();
-      alert('🏦 Please enter the bank name for bank transfer.');
-      bankNameInput.focus();
-      return false;
+    
+    if (selectedMode === 'Bank') {
+      if (!bankNameInput.value || bankNameInput.value.trim() === '') {
+        e.preventDefault();
+        alert('🏦 Please enter the bank name for bank transfer.');
+        bankNameInput.focus();
+        return false;
+      }
+      if (!bankNoInput || !bankNoInput.value || bankNoInput.value.trim() === '') {
+        e.preventDefault();
+        alert('🏦 Please enter the bank account number for bank transfer.');
+        if (bankNoInput) bankNoInput.focus();
+        return false;
+      }
     }
-    if (selectedMode === 'Phone' && (!phoneProviderSelect.value || phoneProviderSelect.value === '')) {
-      e.preventDefault();
-      alert('📱 Please select your phone service provider for mobile money payment.');
-      phoneProviderSelect.focus();
-      return false;
+    
+    if (selectedMode === 'Phone') {
+      if (!phoneProviderSelect.value || phoneProviderSelect.value === '') {
+        e.preventDefault();
+        alert('📱 Please select your phone service provider for mobile money payment.');
+        phoneProviderSelect.focus();
+        return false;
+      }
     }
     
     // Change button to loading state
@@ -876,6 +981,7 @@
     const fileName = e.target.files[0]?.name || '';
     document.getElementById('file1Name').innerHTML = fileName ? `📎 ${fileName}` : '';
   });
+  
   document.getElementById('file2')?.addEventListener('change', function(e) {
     const fileName = e.target.files[0]?.name || '';
     document.getElementById('file2Name').innerHTML = fileName ? `📎 ${fileName}` : '';

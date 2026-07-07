@@ -152,7 +152,7 @@
                 <option value="SM" {{ old('role') == 'SM' ? 'selected' : '' }}>📈 SM</option>
                 <option value="SE" {{ old('role') == 'SE' ? 'selected' : '' }}>💼 SE</option>
                 <option value="FM" {{ old('role') == 'FM' ? 'selected' : '' }}>📋 FM</option>
-                <option value="MM" {{ old('role') == 'MM' ? 'selected' : '' }}>🎯 MM</option>
+                <option value="GM" {{ old('role') == 'GM' ? 'selected' : '' }}>🎯 GM</option>
                 <option value="IT" {{ old('role') == 'IT' ? 'selected' : '' }}>💻 IT</option>
                 <option value="CEO" {{ old('role') == 'CEO' ? 'selected' : '' }}>🚀 CEO</option>
                 <option value="DAF" {{ old('role') == 'DAF' ? 'selected' : '' }}>💰 DAF</option>

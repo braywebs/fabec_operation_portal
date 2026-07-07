@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>FABEC Operation Portal | Unified Command Center</title>
     <!-- Google Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,9 +26,9 @@
             <p class="portal-name">FABEC Investiment Limited</p>
         </div>
         <nav>
-            <a href="#"><i class="fas fa-home"></i> Home</a>
-            <a href="/layout/profile"><i class="fas fa-user-astronaut"></i> Profile</a>
-            <a href="/change_password"><i class="fas fa-key"></i> Change Password</a>
+            <a href="{{ url('/') }}"><i class="fas fa-home"></i> Home</a>
+            <a href="{{ route('profile.show') }}"><i class="fas fa-user-astronaut"></i> Profile</a>
+            <a href="{{ route('profile.change_password') }}"><i class="fas fa-key"></i> Change Password</a>
             <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                 @csrf
                 <button type="submit" class="logout-button"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -63,31 +64,46 @@
         <!-- dynamic content injected via yield -->
         @yield('content')
 
-        <!-- default cards section if no content override, but we show elegant operational modules -->
+        <!-- default cards section -->
         <div class="cards">
+            <!-- Card 1: Flow Manager -->
             <div class="card">
                 <i class="fas fa-chart-line"></i>
                 <h2>Flow Manager</h2>
                 <p>Live traffic overview, sector loads and real-time capacity.</p>
-                <a href="#">Access Dashboard <i class="fas fa-arrow-right"></i></a>
+                <a href="{{ url('/flow-manager') }}">
+                    Access Dashboard <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
+            
+            <!-- Card 2: e-Requests -->
             <div class="card">
                 <i class="fas fa-file-alt"></i>
                 <h2>e-Requests</h2>
                 <p>Submit time-off, equipment, or access requests instantly.</p>
-                <a href="#">New Request <i class="fas fa-pen-alt"></i></a>
+                <a href="{{ url('/cash_request') }}">
+                    New Request <i class="fas fa-pen-alt"></i>
+                </a>
             </div>
+            
+            <!-- Card 3: Report Generation -->
             <div class="card">
-                <i class="fas fa-chalkboard-user"></i>
-                <h2>Training Hub</h2>
-                <p>Courses, certifications and simulation schedules.</p>
-                <a href="#">Explore <i class="fas fa-graduation-cap"></i></a>
+                <i class="fas fa-print"></i>
+                <h2>Report Generation</h2>
+                <p>Generate and download reports in various formats for analysis and record keeping.</p>
+                <a href="{{ route('reports.index') }}">
+                    Generate Reports <i class="fas fa-file-alt"></i>
+                </a>
             </div>
+            
+            <!-- Card 4: Operations Support -->
             <div class="card">
                 <i class="fas fa-phone-alt"></i>
                 <h2>Operations Support</h2>
                 <p>24/7 contact list, incident reporting & documentation.</p>
-                <a href="#">Contact Center <i class="fas fa-headset"></i></a>
+                <a href="{{ url('/fabec/operations-support') }}">
+                    Contact Center <i class="fas fa-headset"></i>
+                </a>
             </div>
         </div>
     </main>
@@ -105,7 +121,6 @@
             dateElem.textContent = new Date().toLocaleDateString(undefined, options);
         }
 
-        // small interactive: add console greeting (non intrusive)
         console.log("FABEC Portal Ready | Modern Interface Active");
     </script>
 </body>

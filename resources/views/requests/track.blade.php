@@ -2,6 +2,65 @@
 
 @section('content')
 <style>
+    /* ============================================================
+       PAGE HEADER WITH BACK BUTTON
+    ============================================================ */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .page-header .track-header {
+        margin-bottom: 0;
+        text-align: left;
+        flex: 1;
+    }
+    
+    .page-header .track-header h1 {
+        margin-bottom: 0.25rem;
+        font-size: 1.8rem;
+    }
+    
+    .page-header .track-header p {
+        margin-bottom: 0;
+    }
+    
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    
+    .btn-back:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-back i {
+        font-size: 1rem;
+    }
+
+    /* ============================================================
+       MAIN CONTAINER
+    ============================================================ */
     .container {
         max-width: 1400px;
         margin: 2rem auto;
@@ -337,6 +396,20 @@
     
     /* Responsive */
     @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .page-header .track-header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .btn-back {
+            width: 100%;
+            justify-content: center;
+        }
+        
         .container {
             padding: 0 1rem;
         }
@@ -352,6 +425,7 @@
         
         .filter-group {
             width: 100%;
+            min-width: 100%;
         }
         
         .requests-table {
@@ -381,10 +455,18 @@
 </style>
 
 <div class="container">
-    <!-- Header -->
-    <div class="track-header">
-        <h1>🔍 Track Your Petty Cash Requests</h1>
-        <p>Monitor the status and progress of all your requests in real-time</p>
+    <!-- ============================================================
+         PAGE HEADER WITH BACK BUTTON
+    ============================================================ -->
+    <div class="page-header">
+        <div class="track-header">
+            <h1>🔍 Track Your Petty Cash Requests</h1>
+            <p>Monitor the status and progress of all your requests in real-time</p>
+        </div>
+        
+        <a href="{{ route('hr.index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
     </div>
     
     <!-- Statistics Cards -->

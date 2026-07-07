@@ -80,16 +80,28 @@ class AuthController extends Controller
         switch ($role) {
             case 'admin':
                 return redirect('/admin');
-            case 'hq':
-                return redirect('/hq');
-            case 'sm':
-                return redirect('/sm');
             case 'ceo':
-                return redirect('/ceo');
+                return redirect('/ceo_index');
+            case 'daf':
+                return redirect('/ceo_index');
+            case 'hq':
+                return redirect('/hq_index');
+            case 'sm':
+                return redirect('/hq_index');
+            case 'se':
+                return redirect('/hq_index');            
             case 'it':
                 return redirect('/hq_index');
+            case 'hr':
+                return redirect('/hq_index');
+            case 'gm':
+                return redirect('/hq_index');
+            case 'po':
+                return redirect('/hq_index');
+            case 'fm':
+                return redirect('/fm_index');    
             default:
-                return redirect('/nsw');
+                return redirect('/login');
         }
     }
 }

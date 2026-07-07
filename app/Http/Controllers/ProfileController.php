@@ -5,109 +5,82 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
-use App\Models\Employee;
 
 class ProfileController extends Controller
 {
-    // Show profile page for logged-in user
+    /**
+     * Show profile page for logged-in user
+     */
     public function show()
     {
-        // Get the authenticated user
         $user = Auth::user();
         
-        // Fetch employee details based on user's email or user_id
-        // Assuming employee table has email field that matches user's email
-        $employee = Employee::where('email', $user->email)->first();
-        
-        // If employee not found by email, try by user_id
-        if (!$employee) {
-            $employee = Employee::where('user_id', $user->user_id)->first();
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'Please login first.');
         }
         
-        // If still no employee found, create a fallback with user data
-        if (!$employee) {
-            $employee = new Employee();
-            $employee->fullname = $user->name;
-            $employee->email = $user->email;
-            $employee->phone = 'Not provided';
-            $employee->gender = 'Not specified';
-            $employee->department = 'Not assigned';
-            $employee->position = 'Not assigned';
-            $employee->salary = 0;
-            $employee->dob = 'Not provided';
-            $employee->id = $user->user_id;
-        }
-        
-        return view('profile', compact('employee'));
+        return view('profile.show', compact('user'));
     }
     
-    // Show edit profile form
+    /**
+     * Show edit profile form
+     */
     public function edit($id)
     {
-        // Check if user is editing their own profile or is admin
         $user = Auth::user();
-        $employee = Employee::findOrFail($id);
+        $editUser = User::findOrFail($id);
         
-        // Authorization: Allow if user is admin or editing their own profile
-        if ($user->hasRole('Admin') || $employee->email === $user->email) {
-            return view('edit-profile', compact('employee'));
+        // Only allow users to edit their own profile
+        if ($editUser->user_id !== $user->user_id) {
+            abort(403, 'Unauthorized action.');
         }
         
-        abort(403, 'Unauthorized action.');
+        return view('profile.edit', compact('editUser'));
     }
     
-    // Update profile
+    /**
+     * Update profile information
+     */
     public function update(Request $request, $id)
     {
-        $employee = Employee::findOrFail($id);
+        $user = User::findOrFail($id);
+        $authUser = Auth::user();
         
         // Check authorization
-        $user = Auth::user();
-        if (!$user->hasRole('Admin') && $employee->email !== $user->email) {
+        if ($user->user_id !== $authUser->user_id) {
             abort(403, 'Unauthorized action.');
         }
         
         // Validate input
         $validated = $request->validate([
-            'fullname' => 'required|string|max:255',
-            'email' => 'required|email|unique:employees,email,' . $id,
-            'phone' => 'nullable|string|max:20',
-            'gender' => 'nullable|string|in:male,female,other',
-            'department' => 'nullable|string|max:100',
-            'position' => 'nullable|string|max:100',
-            'salary' => 'nullable|numeric|min:0',
-            'dob' => 'nullable|date',
+            'username' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id . ',user_id',
         ]);
         
-        // Update employee record
-        $employee->update($validated);
-        
-        // Also update the corresponding user record if email or name changed
-        $user = User::where('email', $employee->getOriginal('email'))->first();
-        if ($user) {
-            $user->name = $validated['fullname'];
-            $user->email = $validated['email'];
-            $user->save();
-        }
+        $user->update($validated);
         
         return redirect()->route('profile.show')
             ->with('success', 'Profile updated successfully!');
     }
     
-    // Show change password form
+    /**
+     * Show change password form
+     */
     public function showChangePasswordForm()
     {
-        return view('change-password');
+        return view('profile.change_password');
     }
     
-    // Update password
+    /**
+     * Update password
+     */
     public function changePassword(Request $request)
     {
         $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|min:8|confirmed',
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:4|confirmed',
         ]);
         
         $user = Auth::user();
@@ -125,13 +98,54 @@ class ProfileController extends Controller
             ->with('success', 'Password changed successfully!');
     }
     
-    // Update password from admin panel (for other users)
+    /**
+     * Update profile picture
+     */
+    public function updatePicture(Request $request)
+    {
+        $request->validate([
+            'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+        
+        $user = Auth::user();
+        
+        // Delete old profile picture if exists
+        if ($user->profile_picture) {
+            $oldPath = storage_path('app/public/' . $user->profile_picture);
+            if (file_exists($oldPath)) {
+                unlink($oldPath);
+            }
+        }
+        
+        // Upload new profile picture
+        if ($request->hasFile('profile_picture')) {
+            $file = $request->file('profile_picture');
+            
+            // Generate unique filename with folder path
+            $filename = 'profile_pictures/' . time() . '_' . $user->user_id . '.' . $file->getClientOriginalExtension();
+            
+            // Store the file
+            $file->storeAs('public', $filename);
+            
+            // Update user record with full path
+            $user->profile_picture = $filename;
+            $user->save();
+        }
+        
+        // Redirect back to edit page with success message
+        return redirect()->route('profile.edit', $user->user_id)
+            ->with('success', 'Profile picture updated successfully!');
+    }
+    
+    /**
+     * Update password from admin panel (for other users)
+     */
     public function changeUserPassword(Request $request, $id)
     {
         $user = User::findOrFail($id);
         
         $request->validate([
-            'password' => 'required|min:8|confirmed',
+            'password' => 'required|string|min:4|confirmed',
         ]);
         
         $user->password = Hash::make($request->password);
@@ -140,15 +154,31 @@ class ProfileController extends Controller
         return back()->with('success', 'Password has been reset successfully!');
     }
     
-    // API endpoint to get profile data (for AJAX)
+    /**
+     * API endpoint to get profile data (for AJAX)
+     */
     public function getProfileData()
     {
         $user = Auth::user();
-        $employee = Employee::where('email', $user->email)->first();
+        
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'User not authenticated'
+            ], 401);
+        }
         
         return response()->json([
             'success' => true,
-            'data' => $employee
+            'data' => [
+                'user_id' => $user->user_id,
+                'username' => $user->username,
+                'email' => $user->email,
+                'profile_picture' => $user->profile_picture ? asset('storage/' . $user->profile_picture) : null,
+                'status' => $user->status,
+                'created_at' => $user->created_at,
+                'updated_at' => $user->updated_at,
+            ]
         ]);
     }
 }
