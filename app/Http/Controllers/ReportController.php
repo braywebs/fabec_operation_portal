@@ -5,15 +5,12 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
-    /**
-     * Display report generation dashboard
-     */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $user->load('role');
@@ -21,19 +18,205 @@ class ReportController extends Controller
         
         $availableReports = $this->getAvailableReports($userRole);
         
+        $this->applyDateFilters($request);
+        $statistics = $this->getDashboardStatistics($request);
+        
         return view('reports.index', [
             'availableReports' => $availableReports,
-            'userRole' => $userRole
+            'userRole'         => $userRole,
+            'statistics'       => $statistics,
+            'filters'          => $request->all(),
         ]);
     }
 
-    /**
-     * Get available reports based on user role
-     */
+    public function preview(Request $request, $reportType)
+    {
+        $user = Auth::user();
+        $user->load('role');
+        $userRole = $user->role?->role_name ?? 'User';
+
+        if (!$this->canAccessReport($userRole, $reportType)) {
+            abort(403, 'You do not have permission to access this report.');
+        }
+
+        $this->applyDateFilters($request);
+        $data = $this->getReportData($reportType, $request);
+
+        if (!view()->exists('reports.' . $reportType)) {
+            abort(404, "Report view 'reports.{$reportType}' not found.");
+        }
+
+        return view('reports.' . $reportType, $data);
+    }
+
+    public function generatePDF(Request $request, $reportType)
+    {
+        $user = Auth::user();
+        $user->load('role');
+        $userRole = $user->role?->role_name ?? 'User';
+        
+        if (!$this->canAccessReport($userRole, $reportType)) {
+            return redirect()->back()->with('error', 'You do not have permission to access this report.');
+        }
+        
+        $this->applyDateFilters($request);
+        $data = $this->getReportData($reportType, $request);
+
+        $pdfView = 'reports.' . $reportType . '_pdf';
+        if (!view()->exists($pdfView)) {
+            $pdfView = 'reports.' . $reportType;
+        }
+
+        $pdf = Pdf::loadView($pdfView, $data)
+                  ->setPaper('a4', 'landscape')
+                  ->setOptions([
+                      'defaultFont' => 'DejaVu Sans',
+                      'isHtml5ParserEnabled' => true,
+                      'isRemoteEnabled' => false,
+                  ]);
+
+        return $pdf->download($reportType . '_report_' . date('Ymd_His') . '.pdf');
+    }
+
+    public function exportExcel(Request $request, $reportType)
+    {
+        return back()->with('info', 'Excel export is disabled.');
+    }
+
+    public function exportCSV(Request $request, $reportType)
+    {
+        return back()->with('info', 'CSV export is disabled.');
+    }
+
+    public function printReport(Request $request, $reportType)
+    {
+        $user = Auth::user();
+        $user->load('role');
+        $userRole = $user->role?->role_name ?? 'User';
+
+        if (!$this->canAccessReport($userRole, $reportType)) {
+            abort(403, 'You do not have permission to access this report.');
+        }
+
+        $this->applyDateFilters($request);
+        $data = $this->getReportData($reportType, $request);
+
+        if (!view()->exists('reports.' . $reportType)) {
+            abort(404, "Report view 'reports.{$reportType}' not found.");
+        }
+
+        return view('reports.' . $reportType, array_merge($data, ['print' => true]));
+    }
+
+    public function getReportDataAjax(Request $request, $reportType)
+    {
+        $user = Auth::user();
+        $user->load('role');
+        $userRole = $user->role?->role_name ?? 'User';
+
+        if (!$this->canAccessReport($userRole, $reportType)) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $this->applyDateFilters($request);
+        $data = $this->getReportData($reportType, $request);
+
+        return response()->json($data);
+    }
+
+    public function getStatistics(Request $request)
+    {
+        $this->applyDateFilters($request);
+        $stats = $this->getDashboardStatistics($request);
+        return response()->json($stats);
+    }
+
+    // ----------------------------------------------------------------------
+    //  FILTER / STATISTICS HELPERS
+    // ----------------------------------------------------------------------
+
+    private function applyDateFilters(Request $request)
+    {
+        if ($request->filled('month')) {
+            $month = $request->input('month');
+            try {
+                $start = Carbon::createFromFormat('Y-m', $month)->startOfMonth();
+                $end   = Carbon::createFromFormat('Y-m', $month)->endOfMonth();
+                $request->merge([
+                    'from_date' => $start->toDateString(),
+                    'to_date'   => $end->toDateString(),
+                ]);
+                return;
+            } catch (\Exception $e) {
+                // fall through
+            }
+        }
+
+        if (!$request->filled('from_date') && !$request->filled('to_date')) {
+            $request->merge([
+                'from_date' => Carbon::now()->startOfMonth()->toDateString(),
+                'to_date'   => Carbon::now()->endOfMonth()->toDateString(),
+            ]);
+        }
+    }
+
+    private function getDashboardStatistics(Request $request)
+    {
+        $user = Auth::user();
+        $user->load('role');
+        $role = $user->role?->role_name ?? 'User';
+
+        $query = DB::table('requests');
+        $allAccessRoles = ['CEO', 'DAF', 'Admin', 'Super Admin', 'FM'];
+
+        if (in_array($role, $allAccessRoles) && $request->filled('department')) {
+            $query->where('department_name', $request->department);
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('created_at', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('created_at', '<=', $request->to_date);
+        }
+
+        $total_requests      = $query->count();
+        $approved_requests   = (clone $query)->where('status', 'approved')->count();
+        $pending_requests    = (clone $query)->where('status', 'pending')->count();
+        $rejected_requests   = (clone $query)->where('status', 'rejected')->count();
+        $ceo_approved_requests = (clone $query)->where('status', 'ceo_approved')->count();
+        $processed_requests  = (clone $query)->where('status', 'processed')->count();
+
+        $total_amount_all    = (clone $query)->sum('total_amount') ?? 0;
+        $total_amount_approved = (clone $query)->where('status', 'approved')->sum('total_amount') ?? 0;
+        $total_amount_pending = (clone $query)->where('status', 'pending')->sum('total_amount') ?? 0;
+        $total_amount_rejected = (clone $query)->where('status', 'rejected')->sum('total_amount') ?? 0;
+        $total_amount_ceo_approved = (clone $query)->where('status', 'ceo_approved')->sum('total_amount') ?? 0;
+        $total_amount_processed = (clone $query)->where('status', 'processed')->sum('total_amount') ?? 0;
+
+        return [
+            'total_requests'         => $total_requests,
+            'approved_requests'      => $approved_requests,
+            'pending_requests'       => $pending_requests,
+            'rejected_requests'      => $rejected_requests,
+            'ceo_approved_requests'  => $ceo_approved_requests,
+            'processed_requests'     => $processed_requests,
+            'total_amount_all'       => $total_amount_all,
+            'total_amount_approved'  => $total_amount_approved,
+            'total_amount_pending'   => $total_amount_pending,
+            'total_amount_rejected'  => $total_amount_rejected,
+            'total_amount_ceo_approved' => $total_amount_ceo_approved,
+            'total_amount_processed' => $total_amount_processed,
+        ];
+    }
+
+    // ----------------------------------------------------------------------
+    //  REPORT DEFINITIONS & ACCESS
+    // ----------------------------------------------------------------------
+
     private function getAvailableReports($role)
     {
         $reports = [];
-        
         $reports['user'] = [
             'my_requests' => 'My Requests',
         ];
@@ -41,7 +224,6 @@ class ReportController extends Controller
         if (in_array($role, ['GM', 'PO', 'IT', 'HR'])) {
             $reports['department'] = [
                 'department_requests' => 'Department Requests',
-                'my_approvals' => 'My Approvals',
             ];
         }
         
@@ -68,64 +250,6 @@ class ReportController extends Controller
         return $reports;
     }
 
-    /**
-     * Preview a report in HTML
-     */
-    public function preview($reportType)
-    {
-        $user = Auth::user();
-        $user->load('role');
-        $userRole = $user->role?->role_name ?? 'User';
-
-        if (!$this->canAccessReport($userRole, $reportType)) {
-            abort(403, 'You do not have permission to access this report.');
-        }
-
-        $data = $this->getReportData($reportType, request());
-
-        return view('reports.' . $reportType, $data);
-    }
-
-    /**
-     * Generate and download PDF report
-     */
-    public function generatePDF(Request $request, $reportType)
-    {
-        $user = Auth::user();
-        $user->load('role');
-        $userRole = $user->role?->role_name ?? 'User';
-        
-        if (!$this->canAccessReport($userRole, $reportType)) {
-            return redirect()->back()->with('error', 'You do not have permission to access this report.');
-        }
-        
-        $data = $this->getReportData($reportType, $request);
-        
-        $pdf = PDF::loadView('reports.' . $reportType, $data);
-        return $pdf->download($reportType . '_' . date('Y-m-d') . '.pdf');
-    }
-
-    /**
-     * Export to Excel
-     */
-    public function exportExcel(Request $request, $reportType)
-    {
-        $user = Auth::user();
-        $user->load('role');
-        $userRole = $user->role?->role_name ?? 'User';
-        
-        if (!$this->canAccessReport($userRole, $reportType)) {
-            return redirect()->back()->with('error', 'You do not have permission to access this report.');
-        }
-        
-        $data = $this->getReportData($reportType, $request);
-        
-        return Excel::download(new ReportExport($data), $reportType . '_' . date('Y-m-d') . '.xlsx');
-    }
-
-    /**
-     * Check if user can access a specific report
-     */
     private function canAccessReport($role, $reportType)
     {
         if ($reportType == 'my_requests') {
@@ -134,7 +258,7 @@ class ReportController extends Controller
 
         $executiveReports = ['executive_summary', 'department_spending', 'site_spending', 'approval_metrics', 'audit_trail', 'financial_overview'];
         $financeReports = ['approved_requests', 'payment_requests', 'budget_utilization', 'monthly_summary'];
-        $departmentReports = ['department_requests', 'my_approvals'];
+        $departmentReports = ['department_requests'];
         
         if (in_array($role, ['CEO', 'DAF', 'Admin', 'Super Admin'])) {
             return true;
@@ -151,67 +275,231 @@ class ReportController extends Controller
         return false;
     }
 
-    /**
-     * Get report data based on type
-     */
     private function getReportData($reportType, $request)
     {
-        $data = [];
-        
         switch ($reportType) {
             case 'executive_summary':
-                $data = $this->getExecutiveSummary();
-                break;
+                return $this->getExecutiveSummary($request);
             case 'approved_requests':
-                $data = $this->getApprovedRequests($request);
-                break;
+                return $this->getApprovedRequests($request);
             case 'department_spending':
-                $data = $this->getDepartmentSpending($request);
-                break;
+                return $this->getDepartmentSpending($request);
             case 'payment_requests':
-                $data = $this->getPaymentRequests($request);
-                break;
+                return $this->getPaymentRequests($request);
             case 'budget_utilization':
-                $data = $this->getBudgetUtilization($request);
-                break;
+                return $this->getBudgetUtilization($request);
             case 'my_requests':
-                $data = $this->getMyRequests($request);
-                break;
+                return $this->getMyRequests($request, false);
+            case 'department_requests':
+                return $this->getMyRequests($request, true);
+            // --- Stubs ---
+            case 'monthly_summary':
+                return $this->getMonthlySummary($request);
+            case 'site_spending':
+                return $this->getSiteSpending($request);
+            case 'approval_metrics':
+                return $this->getApprovalMetrics($request);
+            case 'audit_trail':
+                return $this->getAuditTrail($request);
+            case 'financial_overview':
+                return $this->getFinancialOverview($request);
             default:
-                $data = ['error' => 'Report type not found'];
+                abort(400, 'Unsupported report type.');
         }
-        
-        return $data;
     }
 
-    /**
-     * ----------------------------------------------------------------------
-     *  MY REQUESTS REPORT – with full filtering and amount summaries
-     * ----------------------------------------------------------------------
-     * Filters applied:
-     *   - Department (exact match)
-     *   - Status (exact match)
-     *   - Date range (from_date, to_date)
-     *   - Amount range (min_amount, max_amount)
-     *   - Requester name (partial match on request_name)
-     * ----------------------------------------------------------------------
-     * Returns: paginated requests, statistics (counts & amounts) based on
-     *          filtered data, and dropdown options for department & status.
-     */
-    private function getMyRequests($request)
+    // ----------------------------------------------------------------------
+    //  MY REQUESTS / DEPARTMENT REQUESTS (with sorting)
+    // ----------------------------------------------------------------------
+
+    private function getMyRequests($request, $isDepartmentReport = false)
     {
         $user = Auth::user();
+        $user->load('role');
+        $role = $user->role?->role_name ?? 'User';
 
-        // 1) Start with the base query – only the current user's requests
-        $query = DB::table('requests')->where('user_id', $user->id);
+        $roleDepartmentMap = [
+            'HR' => 'Human Resource (HR)',
+            'IT' => 'Informatics',
+            'GM' => 'Engineering',
+            'SM' => 'Engineering',
+            'SE' => 'Engineering',
+            'PO' => 'Administration',
+        ];
 
-        // 2) Apply filters (all optional)
-        if ($request->filled('department')) {
-            $query->where('department_name', $request->department);
+        $allAccessRoles = ['CEO', 'DAF', 'Admin', 'Super Admin', 'FM'];
+
+        $query = DB::table('requests');
+
+        if (in_array($role, $allAccessRoles)) {
+            if ($request->filled('department')) {
+                $query->where('department_name', $request->department);
+            }
+        } elseif (array_key_exists($role, $roleDepartmentMap)) {
+            $department = $roleDepartmentMap[$role];
+            $query->where('department_name', $department);
+        } else {
+            $query->where('user_id', $user->id);
         }
+
+        // Date filters
+        if ($request->filled('from_date')) {
+            $query->whereDate('created_at', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('created_at', '<=', $request->to_date);
+        }
+        // Other filters
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('min_amount')) {
+            $query->where('total_amount', '>=', $request->min_amount);
+        }
+        if ($request->filled('max_amount')) {
+            $query->where('total_amount', '<=', $request->max_amount);
+        }
+        if ($request->filled('requester_name')) {
+            $query->where('request_name', 'like', '%' . $request->requester_name . '%');
+        }
+
+        // Sorting
+        $sortBy = $request->input('sort_by', $isDepartmentReport ? 'department_name' : 'created_at');
+        $sortOrder = $request->input('sort_order', 'asc');
+        $allowedSortColumns = ['department_name', 'created_at', 'total_amount', 'status', 'request_name'];
+        if (!in_array($sortBy, $allowedSortColumns)) {
+            $sortBy = 'created_at';
+        }
+        $sortOrder = strtolower($sortOrder) === 'desc' ? 'desc' : 'asc';
+
+        $query->orderBy($sortBy, $sortOrder);
+
+        $requests = $query->paginate(15);
+
+        // Statistics – we clone the query but do NOT clear orders (not needed for aggregates)
+        $filteredQuery = clone $query;
+        // No $filteredQuery->getQuery()->orders = null; // <-- removed
+
+        $total_requests        = $filteredQuery->count();
+        $approved_requests     = (clone $filteredQuery)->where('status', 'approved')->count();
+        $pending_requests      = (clone $filteredQuery)->where('status', 'pending')->count();
+        $rejected_requests     = (clone $filteredQuery)->where('status', 'rejected')->count();
+        $ceo_approved_requests = (clone $filteredQuery)->where('status', 'ceo_approved')->count();
+        $processed_requests    = (clone $filteredQuery)->where('status', 'processed')->count();
+
+        $total_amount_all           = (clone $filteredQuery)->sum('total_amount') ?? 0;
+        $total_amount_approved      = (clone $filteredQuery)->where('status', 'approved')->sum('total_amount') ?? 0;
+        $total_amount_pending       = (clone $filteredQuery)->where('status', 'pending')->sum('total_amount') ?? 0;
+        $total_amount_rejected      = (clone $filteredQuery)->where('status', 'rejected')->sum('total_amount') ?? 0;
+        $total_amount_ceo_approved  = (clone $filteredQuery)->where('status', 'ceo_approved')->sum('total_amount') ?? 0;
+        $total_amount_processed     = (clone $filteredQuery)->where('status', 'processed')->sum('total_amount') ?? 0;
+
+        // Department dropdown
+        if (in_array($role, $allAccessRoles)) {
+            $departments = DB::table('requests')->distinct()->pluck('department_name')->filter()->values();
+        } elseif (array_key_exists($role, $roleDepartmentMap)) {
+            $departments = collect([$roleDepartmentMap[$role]]);
+        } else {
+            $departments = DB::table('requests')
+                            ->where('user_id', $user->id)
+                            ->distinct()
+                            ->pluck('department_name')
+                            ->filter()
+                            ->values();
+        }
+
+        $statuses = ['pending', 'approved', 'rejected', 'processed', 'ceo_approved'];
+
+        $reportTitle = $isDepartmentReport ? 'Department Requests' : 'My Requests';
+        $displayDepartment = null;
+        if ($isDepartmentReport && array_key_exists($role, $roleDepartmentMap)) {
+            $displayDepartment = $roleDepartmentMap[$role];
+        } elseif (!$isDepartmentReport && in_array($role, $allAccessRoles) && $request->filled('department')) {
+            $displayDepartment = $request->department;
+        }
+
+        return [
+            'requests'               => $requests,
+            'total_requests'         => $total_requests,
+            'approved_requests'      => $approved_requests,
+            'pending_requests'       => $pending_requests,
+            'rejected_requests'      => $rejected_requests,
+            'ceo_approved_requests'  => $ceo_approved_requests,
+            'processed_requests'     => $processed_requests,
+            'total_amount_all'       => $total_amount_all,
+            'total_amount_approved'  => $total_amount_approved,
+            'total_amount_pending'   => $total_amount_pending,
+            'total_amount_rejected'  => $total_amount_rejected,
+            'total_amount_ceo_approved' => $total_amount_ceo_approved,
+            'total_amount_processed' => $total_amount_processed,
+            'departments'            => $departments,
+            'statuses'               => $statuses,
+            'filters'                => $request->all(),
+            'reportTitle'            => $reportTitle,
+            'displayDepartment'      => $displayDepartment,
+            'userRole'               => $role,
+            'isDepartmentReport'     => $isDepartmentReport,
+            'sort_by'                => $sortBy,
+            'sort_order'             => $sortOrder,
+        ];
+    }
+
+    // ----------------------------------------------------------------------
+    //  OTHER REPORT METHODS (stubs)
+    // ----------------------------------------------------------------------
+
+    private function getExecutiveSummary($request)
+    {
+        $query = DB::table('requests');
+        if ($request->filled('from_date')) {
+            $query->whereDate('created_at', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('created_at', '<=', $request->to_date);
+        }
+
+        return [
+            'total_requests' => $query->count(),
+            'total_approved' => (clone $query)->where('status', 'approved')->count(),
+            'total_pending' => (clone $query)->where('status', 'pending')->count(),
+            'total_rejected' => (clone $query)->where('status', 'rejected')->count(),
+            'total_amount' => $query->sum('total_amount') ?? 0,
+            'ceo_approved' => (clone $query)->where('status', 'ceo_approved')->count(),
+            'hq_approved' => (clone $query)->where('status', 'approved')->count(),
+            'generated_at' => now(),
+            'generated_by' => Auth::user()->username ?? 'System',
+            'filters' => $request->all(),
+        ];
+    }
+
+    private function getApprovedRequests($request)
+    {
+        $query = DB::table('requests')
+            ->leftJoin('approval_logs', 'requests.request_id', '=', 'approval_logs.request_id')
+            ->whereIn('requests.status', ['approved', 'ceo_approved']);
+        
+        if ($request->filled('from_date')) {
+            $query->whereDate('requests.created_at', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('requests.created_at', '<=', $request->to_date);
+        }
+        if ($request->filled('department')) {
+            $query->where('requests.department_name', $request->department);
+        }
+        
+        return [
+            'requests' => $query->get(),
+            'generated_at' => now(),
+            'filters' => $request->all(),
+        ];
+    }
+
+    private function getDepartmentSpending($request)
+    {
+        $query = DB::table('requests')
+            ->whereIn('status', ['approved', 'ceo_approved']);
+
         if ($request->filled('from_date')) {
             $query->whereDate('created_at', '>=', $request->from_date);
         }
@@ -224,170 +512,41 @@ class ReportController extends Controller
         if ($request->filled('max_amount')) {
             $query->where('total_amount', '<=', $request->max_amount);
         }
-        if ($request->filled('requester_name')) {
-            $query->where('request_name', 'like', '%' . $request->requester_name . '%');
-        }
 
-        // 3) Paginate the results (15 per page)
-        $requests = $query->orderBy('created_at', 'desc')->paginate(15);
-
-        // 4) Compute statistics on the SAME filtered data (clone to avoid modifying $query)
-        $filteredQuery = clone $query;
-
-        // --- Counts ---
-        $total_requests        = $filteredQuery->count();
-        $approved_requests     = (clone $filteredQuery)->where('status', 'approved')->count();
-        $pending_requests      = (clone $filteredQuery)->where('status', 'pending')->count();
-        $rejected_requests     = (clone $filteredQuery)->where('status', 'rejected')->count();
-        $ceo_approved_requests = (clone $filteredQuery)->where('status', 'ceo_approved')->count();
-        $processed_requests    = (clone $filteredQuery)->where('status', 'processed')->count();
-
-        // --- Amount sums ---
-        $total_amount_all           = (clone $filteredQuery)->sum('total_amount') ?? 0;
-        $total_amount_approved      = (clone $filteredQuery)->where('status', 'approved')->sum('total_amount') ?? 0;
-        $total_amount_pending       = (clone $filteredQuery)->where('status', 'pending')->sum('total_amount') ?? 0;
-        $total_amount_rejected      = (clone $filteredQuery)->where('status', 'rejected')->sum('total_amount') ?? 0;
-        $total_amount_ceo_approved  = (clone $filteredQuery)->where('status', 'ceo_approved')->sum('total_amount') ?? 0;
-        $total_amount_processed     = (clone $filteredQuery)->where('status', 'processed')->sum('total_amount') ?? 0;
-
-        // 5) Get distinct departments for the filter dropdown (only those with requests from this user)
-        $departments = DB::table('requests')
-                        ->where('user_id', $user->id)
-                        ->distinct()
-                        ->pluck('department_name')
-                        ->filter()      // remove empty values
-                        ->values();
-
-        // 6) List of possible statuses (used in the filter dropdown)
-        $statuses = ['pending', 'approved', 'rejected', 'processed', 'ceo_approved'];
-
-        // 7) Return all data to the view
-        return [
-            'requests'                    => $requests,
-            'total_requests'              => $total_requests,
-            'approved_requests'           => $approved_requests,
-            'pending_requests'            => $pending_requests,
-            'rejected_requests'           => $rejected_requests,
-            'ceo_approved_requests'       => $ceo_approved_requests,
-            'processed_requests'          => $processed_requests,
-            'total_amount_all'            => $total_amount_all,
-            'total_amount_approved'       => $total_amount_approved,
-            'total_amount_pending'        => $total_amount_pending,
-            'total_amount_rejected'       => $total_amount_rejected,
-            'total_amount_ceo_approved'   => $total_amount_ceo_approved,
-            'total_amount_processed'      => $total_amount_processed,
-            'departments'                 => $departments,
-            'statuses'                    => $statuses,
-            'filters'                     => $request->all(),
-        ];
-    }
-
-    /**
-     * Get executive summary data
-     */
-    private function getExecutiveSummary()
-    {
-        $totalRequests = DB::table('requests')->count();
-        $totalApproved = DB::table('requests')->where('status', 'approved')->count();
-        $totalPending = DB::table('requests')->where('status', 'pending')->count();
-        $totalRejected = DB::table('requests')->where('status', 'rejected')->count();
-        $totalAmount = DB::table('requests')->sum('total_amount');
-        $ceoApproved = DB::table('requests')
-            ->where('status', 'ceo_approved')
-            ->count();
-        $hqApproved = DB::table('requests')
-            ->where('status', 'approved')
-            ->count();
-        
-        return [
-            'total_requests' => $totalRequests,
-            'total_approved' => $totalApproved,
-            'total_pending' => $totalPending,
-            'total_rejected' => $totalRejected,
-            'total_amount' => $totalAmount,
-            'ceo_approved' => $ceoApproved,
-            'hq_approved' => $hqApproved,
-            'generated_at' => now(),
-            'generated_by' => Auth::user()->username ?? 'System'
-        ];
-    }
-
-    /**
-     * Get approved requests report
-     */
-    private function getApprovedRequests($request)
-    {
-        $query = DB::table('requests')
-            ->leftJoin('approval_logs', 'requests.request_id', '=', 'approval_logs.request_id')
-            ->where(function($q) {
-                $q->where('requests.status', 'ceo_approved')
-                  ->orWhere('requests.status', 'approved');
-            });
-        
-        if ($request->filled('from_date')) {
-            $query->whereDate('requests.created_at', '>=', $request->from_date);
-        }
-        if ($request->filled('to_date')) {
-            $query->whereDate('requests.created_at', '<=', $request->to_date);
-        }
-        if ($request->filled('department')) {
-            $query->where('requests.department_name', $request->department);
-        }
-        
-        $requests = $query->get();
-        
-        return [
-            'requests' => $requests,
-            'generated_at' => now(),
-            'filters' => $request->all()
-        ];
-    }
-
-    /**
-     * Get department spending
-     */
-    private function getDepartmentSpending($request)
-    {
-        $departmentSpending = DB::table('requests')
-            ->select('department_name', 
-                     DB::raw('COUNT(*) as request_count'),
-                     DB::raw('SUM(total_amount) as total_amount'),
-                     DB::raw('AVG(total_amount) as average_amount'))
-            ->whereIn('status', ['approved', 'ceo_approved'])
+        $departments = $query->select(
+                'department_name',
+                DB::raw('COUNT(*) as request_count'),
+                DB::raw('SUM(total_amount) as total_amount'),
+                DB::raw('AVG(total_amount) as average_amount')
+            )
             ->groupBy('department_name')
             ->orderBy('total_amount', 'DESC')
             ->get();
-        
-        $totalOverall = DB::table('requests')
-            ->whereIn('status', ['approved', 'ceo_approved'])
-            ->sum('total_amount');
-        
+
         return [
-            'department_spending' => $departmentSpending,
-            'total_overall' => $totalOverall,
-            'generated_at' => now()
+            'departments'     => $departments,
+            'total_spending'  => $departments->sum('total_amount'),
+            'total_requests'  => $departments->sum('request_count'),
+            'generated_at'    => now(),
+            'filters'         => $request->all(),
         ];
     }
 
-    /**
-     * Stub for payment requests – implement as needed
-     */
-    private function getPaymentRequests($request)
-    {
-        return [
-            'requests' => collect([]),
-            'message' => 'Payment requests report not yet implemented.'
-        ];
-    }
+    // Stubs
+    private function getPaymentRequests($request) { return ['requests' => collect([]), 'message' => 'Not implemented']; }
+    private function getBudgetUtilization($request) { return ['budget_data' => [], 'message' => 'Not implemented']; }
+    private function getMonthlySummary($request) { return ['title' => 'Monthly Financial Summary', 'message' => 'Not implemented']; }
+    private function getSiteSpending($request) { return ['title' => 'Site-wise Spending', 'message' => 'Not implemented']; }
+    private function getApprovalMetrics($request) { return ['title' => 'Approval Metrics', 'message' => 'Not implemented']; }
+    private function getAuditTrail($request) { return ['title' => 'Complete Audit Trail', 'message' => 'Not implemented']; }
+    private function getFinancialOverview($request) { return ['title' => 'Financial Overview', 'message' => 'Not implemented']; }
 
-    /**
-     * Stub for budget utilization – implement as needed
-     */
-    private function getBudgetUtilization($request)
-    {
-        return [
-            'budget_data' => [],
-            'message' => 'Budget utilization report not yet implemented.'
-        ];
-    }
+    // ----------------------------------------------------------------------
+    //  SCHEDULING ROUTES (stubs)
+    // ----------------------------------------------------------------------
+    public function schedule(Request $request) { /* ... */ }
+    public function scheduledReports() { /* ... */ }
+    public function deleteSchedule($id) { /* ... */ }
+    public function downloadScheduled($id) { /* ... */ }
+    public function emailReport(Request $request) { /* ... */ }
 }

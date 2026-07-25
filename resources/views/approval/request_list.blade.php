@@ -685,14 +685,10 @@
 </style>
 
 <div class="container">
-    <!-- ============================================================
-    TOAST NOTIFICATION
-    ============================================================ -->
+    <!-- TOAST NOTIFICATION -->
     <div id="toast" class="toast"></div>
     
-    <!-- ============================================================
-    HEADER WITH BACK BUTTON
-    ============================================================ -->
+    <!-- HEADER WITH BACK BUTTON -->
     <div class="page-header">
         <div class="track-header">
             <h1>
@@ -706,14 +702,14 @@
         <div class="header-actions">
             <!-- Back Button with Dropdown -->
             <div class="btn-back-group">
-                <a href="{{ route('hr.index') }}" class="btn btn-back" id="backButton">
+                <a href="{{ route('hq.index') }}" class="btn btn-back" id="backButton">
                     <i class="fas fa-arrow-left"></i> Back to Dashboard
                 </a>
                 <button class="btn-back-dropdown" id="backDropdownToggle" title="Go to specific page">
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="dropdown-menu" id="backDropdownMenu">
-                    <a href="{{ route('hr.index') }}">
+                    <a href="{{ route('hq.index') }}">
                         <i class="fas fa-tachometer-alt"></i> HR Dashboard
                     </a>
                     <a href="{{ route('request_list') }}">

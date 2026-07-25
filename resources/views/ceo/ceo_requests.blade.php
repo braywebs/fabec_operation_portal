@@ -18,6 +18,12 @@
         gap: 1rem;
     }
     
+    .page-header .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
     .page-header h1 {
         margin: 0;
         color: #2c3e50;
@@ -31,6 +37,28 @@
         font-size: 0.9rem;
         font-weight: normal;
         color: #666;
+    }
+    
+    .btn-back {
+        padding: 8px 20px;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-back:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
     }
     
     /* ============================================================
@@ -248,6 +276,15 @@
         padding: 4px 12px;
         border-radius: 12px;
         font-size: 0.85rem;
+    }
+    
+    .table-container .table-header .total-amount-badge {
+        background: #28a745;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        margin-left: 0.5rem;
     }
     
     table {
@@ -469,11 +506,16 @@
     PAGE HEADER
     ============================================================ -->
     <div class="page-header">
-        <h1>
-            <i class="fas fa-user-tie" style="color: #4e73df;"></i>
-            CEO/DAF Requests
-            <small>View all requests approved or rejected by CEO/DAF</small>
-        </h1>
+        <div class="header-left">
+            <a href="javascript:history.back()" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <h1>
+                <i class="fas fa-user-tie" style="color: #4e73df;"></i>
+                CEO/DAF Requests
+                <small>View all requests approved or rejected by CEO/DAF</small>
+            </h1>
+        </div>
         <div>
             <span class="badge badge-info" style="font-size: 0.9rem; padding: 8px 16px;">
                 <i class="fas fa-calendar"></i> {{ date('d M Y') }}
@@ -514,22 +556,22 @@
         <a href="{{ route('ceo.request_list', ['status' => 'all']) }}" 
            class="filter-tab {{ $status == 'all' ? 'active' : '' }}">
             <i class="fas fa-list"></i> All
-            <span class="badge">{{ $statistics['approvedByCEO'] + $statistics['rejected'] }}</span>
+            <span class="badge">{{ ($statistics['approvedByCEO'] ?? 0) + ($statistics['rejected'] ?? 0) }}</span>
         </a>
         <a href="{{ route('ceo.request_list', ['status' => 'ceo_approved']) }}" 
            class="filter-tab {{ $status == 'ceo_approved' ? 'active' : '' }}">
             <i class="fas fa-check-circle" style="color: #28a745;"></i> Approved
-            <span class="badge">{{ $statistics['approvedByCEO'] }}</span>
+            <span class="badge">{{ $statistics['approvedByCEO'] ?? 0 }}</span>
         </a>
         <a href="{{ route('ceo.request_list', ['status' => 'ceo_rejected']) }}" 
            class="filter-tab {{ $status == 'ceo_rejected' ? 'active' : '' }}">
             <i class="fas fa-times-circle" style="color: #dc3545;"></i> Rejected
-            <span class="badge">{{ $statistics['rejected'] }}</span>
+            <span class="badge">{{ $statistics['rejected'] ?? 0 }}</span>
         </a>
         <a href="{{ route('ceo.request_list', ['status' => 'pending']) }}" 
            class="filter-tab {{ $status == 'pending' ? 'active' : '' }}">
             <i class="fas fa-clock" style="color: #ffc107;"></i> Pending
-            <span class="badge">{{ $statistics['pendingCEO'] }}</span>
+            <span class="badge">{{ $statistics['pendingCEO'] ?? 0 }}</span>
         </a>
     </div>
 
@@ -602,9 +644,14 @@
                 <i class="fas fa-list-ul" style="color: #4e73df;"></i>
                 {{ ucfirst(str_replace('_', ' ', $status)) }} Requests
             </h3>
-            <span class="total-badge">
-                Total: {{ $requests->total() }}
-            </span>
+            <div>
+                <span class="total-amount-badge">
+                    <i class="fas fa-money-bill"></i> Total: {{ number_format($requests->sum('total_amount'), 2) }}
+                </span>
+                <span class="total-badge">
+                    Count: {{ $requests->total() }}
+                </span>
+            </div>
         </div>
 
         @if($requests->count() > 0)
@@ -614,7 +661,6 @@
                     <th>#</th>
                     <th>Request ID</th>
                     <th>Request Name</th>
-                    <th>Requester Email</th>
                     <th>Department</th>
                     <th>Amount</th>
                     <th>Status</th>
@@ -628,18 +674,11 @@
                 @foreach($requests as $request)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td>
-                            <strong>#{{ $request->request_id }}</strong>
-                        </td>
+                        <td><strong>#{{ $request->request_id }}</strong></td>
                         <td>
                             {{ $request->request_name ?? 'N/A' }}
                             <br>
                             <small class="text-muted">{{ Str::limit($request->description ?? '', 30) }}</small>
-                        </td>
-                        <td>
-                            {{ $request->requester_email ?? 'N/A' }}
-                            <br>
-                            <small class="text-muted">{{ $request->department_name ?? '' }}</small>
                         </td>
                         <td>{{ $request->department_name ?? 'N/A' }}</td>
                         <td>

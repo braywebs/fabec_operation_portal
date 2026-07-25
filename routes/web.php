@@ -94,7 +94,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/se', function () {
         return view('dashboard.se_index');
     })->name('se_dashboard');  
-    
+
     Route::get('/ceo', function () {
         return view('dashboard.ceo_index');
     })->name('ceo.dashboard');
@@ -181,6 +181,7 @@ Route::middleware(['auth'])->group(function () {
         
         // CEO Pending Requests (AJAX)
         Route::get('/ceo/pending', [CEOController::class, 'getPendingRequests'])->name('ceo.pending');
+
     });
 
    
@@ -209,21 +210,21 @@ Route::middleware(['auth'])->group(function () {
 
 
             // Operations Support Page
-          // Option A: Using underscore (matches your link)
-Route::get('/fabec/operations_support', function () {
-    return view('layouts.operations_support');
-})->name('fabec.operations');
+            // Option A: Using underscore (matches your link)
+            Route::get('/fabec/operations_support', function () {
+                return view('layouts.operations_support');
+            })->name('fabec.operations');
 
-// Option B: Also add hyphen version as fallback
-Route::get('/fabec/operations-support', function () {
-    return view('layouts.operations_support');
-})->name('fabec.operations.hyphen');
+            // Option B: Also add hyphen version as fallback
+            Route::get('/fabec/operations-support', function () {
+                return view('layouts.operations_support');
+            })->name('fabec.operations.hyphen');
 
-// Contact Page
-Route::get('/fabec/contact', function () {
-    return view('layouts.contact');
-})->name('fabec.contact');
-        });
+            // Contact Page
+            Route::get('/fabec/contact', function () {
+                return view('layouts.contact');
+            })->name('fabec.contact');
+            });
         
         // Alternative: Shorter URLs
         Route::prefix('fm')->name('fm.')->group(function () {
@@ -239,56 +240,52 @@ Route::get('/fabec/contact', function () {
 
 
 
-
-
-
-
-    // REPORT ROUTES
-    Route::prefix('reports')->name('reports.')->middleware(['auth'])->group(function () {
-        
-        // Report Dashboard - Main page
-        Route::get('/', [ReportController::class, 'index'])->name('index');
-        
-        // Preview Report
-        Route::get('/preview/{reportType}', [ReportController::class, 'preview'])->name('preview');
-        
-        // Generate PDF
-        Route::get('/pdf/{reportType}', [ReportController::class, 'generatePDF'])->name('pdf');
-        
-        // Export to Excel
-        Route::get('/excel/{reportType}', [ReportController::class, 'exportExcel'])->name('excel');
-        
-        // Export to CSV
-        Route::get('/csv/{reportType}', [ReportController::class, 'exportCSV'])->name('csv');
-        
-        // Print Report
-        Route::get('/print/{reportType}', [ReportController::class, 'printReport'])->name('print');
-        
-        // AJAX: Get report data
-        Route::get('/data/{reportType}', [ReportController::class, 'getReportData'])->name('data');
-        
-        // AJAX: Refresh statistics
-        Route::get('/statistics', [ReportController::class, 'getStatistics'])->name('statistics');
-        
-        // Schedule Report (Admin only)
-        Route::post('/schedule', [ReportController::class, 'schedule'])->name('schedule')
-            ->middleware(['role:Admin,Super Admin']);
-        
-        // View Scheduled Reports (Admin only)
-        Route::get('/scheduled', [ReportController::class, 'scheduledReports'])->name('scheduled')
-            ->middleware(['role:Admin,Super Admin']);
-        
-        // Delete Scheduled Report (Admin only)
-        Route::delete('/schedule/{id}', [ReportController::class, 'deleteSchedule'])->name('schedule.delete')
-            ->middleware(['role:Admin,Super Admin']);
-        
-        // Download Scheduled Report
-        Route::get('/download/{id}', [ReportController::class, 'downloadScheduled'])->name('download');
-        
-        // Email Report
-        Route::post('/email', [ReportController::class, 'emailReport'])->name('email');
-        
-    });
+        // REPORT ROUTES
+        Route::prefix('reports')->name('reports.')->middleware(['auth'])->group(function () {
+            
+            // Report Dashboard - Main page
+            Route::get('/', [ReportController::class, 'index'])->name('index');
+            
+            // Preview Report
+            Route::get('/preview/{reportType}', [ReportController::class, 'preview'])->name('preview');
+            
+            // Generate PDF
+            Route::get('/pdf/{reportType}', [ReportController::class, 'generatePDF'])->name('pdf');
+            
+            // Export to Excel
+            Route::get('/excel/{reportType}', [ReportController::class, 'exportExcel'])->name('excel');
+            
+            // Export to CSV
+            Route::get('/csv/{reportType}', [ReportController::class, 'exportCSV'])->name('csv');
+            
+            // Print Report
+            Route::get('/print/{reportType}', [ReportController::class, 'printReport'])->name('print');
+            
+            // AJAX: Get report data
+            Route::get('/data/{reportType}', [ReportController::class, 'getReportData'])->name('data');
+            
+            // AJAX: Refresh statistics
+            Route::get('/statistics', [ReportController::class, 'getStatistics'])->name('statistics');
+            
+            // Schedule Report (Admin only)
+            Route::post('/schedule', [ReportController::class, 'schedule'])->name('schedule')
+                ->middleware(['role:Admin,Super Admin']);
+            
+            // View Scheduled Reports (Admin only)
+            Route::get('/scheduled', [ReportController::class, 'scheduledReports'])->name('scheduled')
+                ->middleware(['role:Admin,Super Admin']);
+            
+            // Delete Scheduled Report (Admin only)
+            Route::delete('/schedule/{id}', [ReportController::class, 'deleteSchedule'])->name('schedule.delete')
+                ->middleware(['role:Admin,Super Admin']);
+            
+            // Download Scheduled Report
+            Route::get('/download/{id}', [ReportController::class, 'downloadScheduled'])->name('download');
+            
+            // Email Report
+            Route::post('/email', [ReportController::class, 'emailReport'])->name('email');
+            
+        });
 
 
     // REQUEST ROUTES (General - if you have RequestController)

@@ -678,7 +678,7 @@
          BACK BUTTON
     ============================================================ -->
     <div class="back-button-container">
-        <a href="{{ route('hr.index') }}" class="btn-back">
+        <a href="{{ route('hq.index') }}" class="btn-back">
             <i class="fas fa-arrow-left"></i> Back to Dashboard
         </a>
     </div>

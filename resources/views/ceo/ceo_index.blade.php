@@ -126,12 +126,10 @@
     .stat-card.pending::before { background: linear-gradient(90deg, #ffc107, #fd7e14); }
     .stat-card.approved::before { background: linear-gradient(90deg, #28a745, #20c997); }
     .stat-card.processed::before { background: linear-gradient(90deg, #17a2b8, #6f42c1); }
-    .stat-card.total::before { background: linear-gradient(135deg, #667eea, #764ba2); }
 
     .stat-card.pending { border-color: rgba(255, 193, 7, 0.2); }
     .stat-card.approved { border-color: rgba(40, 167, 69, 0.2); }
     .stat-card.processed { border-color: rgba(23, 162, 184, 0.2); }
-    .stat-card.total { border-color: rgba(102, 126, 234, 0.2); }
 
     .stat-icon {
         font-size: 2.2rem;
@@ -155,7 +153,6 @@
     .stat-card.pending .stat-number { color: #fd7e14; }
     .stat-card.approved .stat-number { color: #28a745; }
     .stat-card.processed .stat-number { color: #6f42c1; }
-    .stat-card.total .stat-number { color: #667eea; }
 
     .stat-label {
         color: #666;
@@ -470,11 +467,6 @@
             <span class="stat-number" id="processedCount">0</span>
             <span class="stat-label">Total Amount (TSH)</span>
         </div>
-        <div class="stat-card total">
-            <span class="stat-icon">📊</span>
-            <span class="stat-number" id="totalCount">0</span>
-            <span class="stat-label">Approval Rate (%)</span>
-        </div>
     </div>
 
     <!-- ============================================================
@@ -502,7 +494,7 @@
             <span class="card-badge">History</span>
             <div class="card-icon">📊</div>
             <h2>Approval History</h2>
-            <p>View all requests you have approved. Track the total amount approved and approval rate.</p>
+            <p>View all requests you have approved. Track the total amount approved.</p>
             <a href="{{ route('ceo.request_list') }}?status=ceo_approved">
                 <i class="fas fa-history"></i> View Approval History
             </a>
@@ -525,11 +517,9 @@
             .then(data => {
                 if (data.success) {
                     const stats = data.statistics;
-                    
                     animateNumber('pendingCount', stats.pendingCEO || 0);
                     animateNumber('approvedCount', stats.approvedByCEO || 0);
                     animateNumber('processedCount', stats.totalAmount || 0);
-                    animateNumber('totalCount', stats.approvalRate || 0);
                 }
             })
             .catch(error => {
@@ -537,7 +527,6 @@
                 document.getElementById('pendingCount').textContent = '0';
                 document.getElementById('approvedCount').textContent = '0';
                 document.getElementById('processedCount').textContent = '0';
-                document.getElementById('totalCount').textContent = '0%';
             });
     }
 
@@ -546,7 +535,6 @@
     // ============================================================
     function animateNumber(elementId, targetValue) {
         const element = document.getElementById(elementId);
-        const isPercentage = elementId === 'totalCount';
         const currentValue = parseFloat(element.textContent.replace(/[^0-9.]/g, '')) || 0;
         const duration = 500;
         const startTime = performance.now();
@@ -557,20 +545,18 @@
             const progress = Math.min(elapsed / duration, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
             const current = startValue + (targetValue - startValue) * eased;
-            
-            if (isPercentage) {
-                element.textContent = current.toFixed(1) + '%';
-            } else if (elementId === 'processedCount') {
+
+            if (elementId === 'processedCount') {
                 element.textContent = formatNumber(current);
             } else {
                 element.textContent = Math.round(current);
             }
-            
+
             if (progress < 1) {
                 requestAnimationFrame(update);
             }
         }
-        
+
         requestAnimationFrame(update);
     }
 
@@ -592,7 +578,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         fetchStatistics();
         setInterval(fetchStatistics, 30000);
-        
+
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
             card.addEventListener('click', function(e) {

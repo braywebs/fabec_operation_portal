@@ -464,7 +464,7 @@
             <p>Monitor the status and progress of all your requests in real-time</p>
         </div>
         
-        <a href="{{ route('hr.index') }}" class="btn-back">
+        <a href="{{ route('hq.index') }}" class="btn-back">
             <i class="fas fa-arrow-left"></i> Back to Dashboard
         </a>
     </div>

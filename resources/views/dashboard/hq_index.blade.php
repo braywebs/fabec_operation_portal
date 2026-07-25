@@ -1,19 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
+
+<!-- ============================================================
+     STYLES
+     ============================================================ -->
 <style>
-    /* ============================================================
+    /* ------------------------------------------------------------------
        SECTION 1: DASHBOARD WRAPPER
-    ============================================================ */
+    ------------------------------------------------------------------ */
     .dashboard-wrapper {
         max-width: 1400px;
         margin: 0 auto;
         padding: 1.5rem;
     }
 
-    /* ============================================================
+    /* ------------------------------------------------------------------
        SECTION 2: WELCOME BANNER
-    ============================================================ */
+    ------------------------------------------------------------------ */
     .welcome-banner {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border-radius: 20px;
@@ -82,9 +86,9 @@
         75% { transform: rotate(5deg); }
     }
 
-    /* ============================================================
+    /* ------------------------------------------------------------------
        SECTION 3: STATISTICS CARDS
-    ============================================================ */
+    ------------------------------------------------------------------ */
     .stats-container {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -170,11 +174,9 @@
         color: #2c3e50;
     }
 
-    /* ============================================================
-       SECTION 4: MAIN CARDS - SEPARATED CLEARLY
-    ============================================================ */
-    
-    /* Section Title */
+    /* ------------------------------------------------------------------
+       SECTION 4: MAIN CARDS – GRID & INDIVIDUAL STYLING
+    ------------------------------------------------------------------ */
     .cards-section-title {
         font-size: 1.8rem;
         font-weight: 700;
@@ -207,7 +209,6 @@
         margin: 0;
     }
 
-    /* Individual Card Styling */
     .card {
         background: white;
         border-radius: 20px;
@@ -237,7 +238,7 @@
         transform: scaleX(1);
     }
 
-    /* Card Variants with Different Colors */
+    /* Card variant colors */
     .card:nth-child(1)::before { background: linear-gradient(90deg, #667eea, #764ba2); }
     .card:nth-child(2)::before { background: linear-gradient(90deg, #17a2b8, #6f42c1); }
     .card:nth-child(3)::before { background: linear-gradient(90deg, #28a745, #20c997); }
@@ -249,7 +250,6 @@
         border-color: #eef2ff;
     }
 
-    /* Card Icon */
     .card-icon {
         font-size: 4rem;
         margin-bottom: 1.2rem;
@@ -273,16 +273,11 @@
         50% { transform: translateY(-12px); }
     }
 
-    /* Card Title */
     .card h2 {
         font-size: 1.5rem;
         font-weight: 700;
         margin-bottom: 0.75rem;
         color: #1a202c;
-        background: none;
-        -webkit-background-clip: unset;
-        -webkit-text-fill-color: unset;
-        background-clip: unset;
         transition: all 0.3s ease;
     }
 
@@ -299,7 +294,6 @@
         margin-right: 6px;
     }
 
-    /* Card Description */
     .card p {
         color: #64748b;
         margin-bottom: 1.8rem;
@@ -312,7 +306,6 @@
         color: #334155;
     }
 
-    /* Card Button */
     .card a {
         display: inline-flex;
         align-items: center;
@@ -365,7 +358,7 @@
         transform: translateX(5px);
     }
 
-    /* Individual Card Button Colors */
+    /* Individual button colours */
     .card:nth-child(1) a { background: linear-gradient(135deg, #667eea, #764ba2); }
     .card:nth-child(1) a:hover { box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
 
@@ -378,7 +371,6 @@
     .card:nth-child(4) a { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .card:nth-child(4) a:hover { box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4); }
 
-    /* Card Badge (Optional) */
     .card-badge {
         position: absolute;
         top: 15px;
@@ -403,40 +395,29 @@
     .card:nth-child(3) .card-badge { color: #16a34a; background: rgba(22, 163, 74, 0.1); }
     .card:nth-child(4) .card-badge { color: #d97706; background: rgba(217, 119, 6, 0.1); }
 
-    /* ============================================================
-       SECTION 5: RESPONSIVE DESIGN
-    ============================================================ */
+    /* ------------------------------------------------------------------
+       SECTION 5: RESPONSIVE BREAKPOINTS
+    ------------------------------------------------------------------ */
     @media (max-width: 1024px) {
-        .cards {
-            grid-template-columns: repeat(2, 1fr);
-        }
+        .cards { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 768px) {
-        .dashboard-wrapper {
-            padding: 1rem;
-        }
+        .dashboard-wrapper { padding: 1rem; }
 
         .welcome-banner {
             padding: 1.5rem;
         }
 
-        .welcome-banner h1 {
-            font-size: 1.5rem;
-        }
-
-        .welcome-banner p {
-            font-size: 0.95rem;
-        }
+        .welcome-banner h1 { font-size: 1.5rem; }
+        .welcome-banner p { font-size: 0.95rem; }
 
         .stats-container {
             grid-template-columns: repeat(2, 1fr);
             gap: 1rem;
         }
 
-        .cards-section-title {
-            font-size: 1.3rem;
-        }
+        .cards-section-title { font-size: 1.3rem; }
 
         .cards {
             grid-template-columns: 1fr;
@@ -444,81 +425,48 @@
             padding: 1rem 0;
         }
 
-        .card {
-            padding: 1.8rem 1.5rem;
-        }
-
-        .card-icon {
-            font-size: 3.2rem;
-        }
-
-        .card h2 {
-            font-size: 1.2rem;
-        }
-
-        .stat-number {
-            font-size: 1.8rem;
-        }
-
-        .card a {
-            width: 100%;
-            justify-content: center;
-        }
+        .card { padding: 1.8rem 1.5rem; }
+        .card-icon { font-size: 3.2rem; }
+        .card h2 { font-size: 1.2rem; }
+        .stat-number { font-size: 1.8rem; }
+        .card a { width: 100%; justify-content: center; }
     }
 
     @media (max-width: 480px) {
-        .stats-container {
-            grid-template-columns: 1fr;
-        }
-
-        .stat-icon {
-            font-size: 1.8rem;
-        }
-
-        .stat-number {
-            font-size: 1.6rem;
-        }
-
-        .card {
-            padding: 1.5rem 1.2rem;
-        }
-
-        .card-icon {
-            font-size: 2.8rem;
-        }
-
-        .card-badge {
-            font-size: 0.6rem;
-            padding: 2px 10px;
-        }
+        .stats-container { grid-template-columns: 1fr; }
+        .stat-icon { font-size: 1.8rem; }
+        .stat-number { font-size: 1.6rem; }
+        .card { padding: 1.5rem 1.2rem; }
+        .card-icon { font-size: 2.8rem; }
+        .card-badge { font-size: 0.6rem; padding: 2px 10px; }
     }
 
-    /* ============================================================
+    /* ------------------------------------------------------------------
        SECTION 6: PRINT STYLES
-    ============================================================ */
+    ------------------------------------------------------------------ */
     @media print {
         .card a { display: none; }
-        .card { 
-            break-inside: avoid; 
+        .card {
+            break-inside: avoid;
             box-shadow: none !important;
             border: 1px solid #ddd;
         }
         .stats-container { break-inside: avoid; }
-        .welcome-banner { 
-            background: #667eea !important; 
+        .welcome-banner {
+            background: #667eea !important;
             color: white !important;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        .stat-card { 
+        .stat-card {
             box-shadow: none !important;
             border: 1px solid #ddd;
         }
     }
 
-    /* ============================================================
-       SECTION 7: SCROLLBAR STYLING
-    ============================================================ */
+    /* ------------------------------------------------------------------
+       SECTION 7: CUSTOM SCROLLBAR FOR CARDS GRID
+    ------------------------------------------------------------------ */
     .cards::-webkit-scrollbar {
         width: 8px;
     }
@@ -539,25 +487,25 @@
 </style>
 
 <!-- ============================================================
-     SECTION 1: DASHBOARD WRAPPER
-============================================================ -->
+     MAIN DASHBOARD CONTENT
+     ============================================================ -->
 <div class="dashboard-wrapper">
 
-    <!-- ============================================================
-         SECTION 2: WELCOME BANNER
-    ============================================================ -->
+    <!-- ==========================================================
+         WELCOME BANNER
+    ========================================================== -->
     <div class="welcome-banner">
         <h1>
-            <span class="emoji">💰</span> 
-            Welcome to Petty Cash Management System 
+            <span class="emoji">💰</span>
+            Welcome to Petty Cash Management System
             <span class="emoji">💰</span>
         </h1>
-        <p>Your one-stop solution for managing and tracking cash requests efficiently</p>
+        <p>Your one‑stop solution for managing and tracking cash requests efficiently</p>
     </div>
 
-    <!-- ============================================================
-         SECTION 3: STATISTICS CARDS
-    ============================================================ -->
+    <!-- ==========================================================
+         STATISTICS CARDS
+    ========================================================== -->
     <div class="stats-container">
         <div class="stat-card pending">
             <span class="stat-icon">⏳</span>
@@ -581,20 +529,17 @@
         </div>
     </div>
 
-    <!-- ============================================================
-         SECTION 4: MAIN CARDS - CLEARLY SEPARATED
-    ============================================================ -->
-    
-    <!-- Section Title -->
+    <!-- ==========================================================
+         MAIN ACTION CARDS
+    ========================================================== -->
     <div class="cards-section-title">
         <span class="title-icon"></span>
         Quick Actions
         <span class="title-line"></span>
     </div>
 
-    <!-- Cards Grid -->
     <section class="cards">
-        
+
         <!-- Card 1: Make Cash Request -->
         <div class="card">
             <span class="card-badge">New</span>
@@ -605,18 +550,18 @@
                 <i class="fas fa-plus-circle"></i> Go to Cash Request
             </a>
         </div>
-        
+
         <!-- Card 2: Track Request Progress -->
         <div class="card">
             <span class="card-badge">Live</span>
             <div class="card-icon">📊</div>
             <h2>Track Request Progress</h2>
-            <p>Keep tracking your request progression status in real-time with updates.</p>
+            <p>Keep tracking your request progression status in real‑time with updates.</p>
             <a href="{{ url('/track_requests') }}">
                 <i class="fas fa-chart-line"></i> Go to Request Progress
             </a>
         </div>
-        
+
         <!-- Card 3: Approve Cash Requests -->
         <div class="card">
             <span class="card-badge">Action</span>
@@ -627,7 +572,7 @@
                 <i class="fas fa-check-circle"></i> Go to Approval Dashboard
             </a>
         </div>
-        
+
         <!-- Card 4: View All Your Requests -->
         <div class="card">
             <span class="card-badge">Overview</span>
@@ -638,28 +583,26 @@
                 <i class="fas fa-eye"></i> Go to View All Requests
             </a>
         </div>
-        
-    </section>
 
+    </section>
 </div>
 
 <!-- ============================================================
-     SECTION 5: JAVASCRIPT
-============================================================ -->
+     SCRIPTS
+     ============================================================ -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+
 <script>
-    // ============================================================
-    // FETCH STATISTICS
-    // ============================================================
+    /**
+     * Fetch statistics from the server and update the dashboard numbers.
+     */
     function fetchStatistics() {
-        // Fetch statistics from your API endpoint
         fetch('{{ url("/requests/statistics") }}')
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     const stats = data.data;
-                    
-                    // Animate numbers
                     animateNumber('pendingCount', stats.pending || 0);
                     animateNumber('approvedCount', stats.approved || 0);
                     animateNumber('processedCount', stats.total_amount_processed || 0);
@@ -668,17 +611,17 @@
             })
             .catch(error => {
                 console.error('Error fetching statistics:', error);
-                // Set default values if API fails
-                document.getElementById('pendingCount').textContent = '0';
-                document.getElementById('approvedCount').textContent = '0';
-                document.getElementById('processedCount').textContent = '0';
-                document.getElementById('totalCount').textContent = '0';
+                // Fallback to zeros
+                ['pendingCount', 'approvedCount', 'processedCount', 'totalCount']
+                    .forEach(id => document.getElementById(id).textContent = '0');
             });
     }
 
-    // ============================================================
-    // ANIMATE NUMBER
-    // ============================================================
+    /**
+     * Animate a number from its current value to the target.
+     * @param {string} elementId - DOM element ID.
+     * @param {number} targetValue - The final number to display.
+     */
     function animateNumber(elementId, targetValue) {
         const element = document.getElementById(elementId);
         const currentValue = parseInt(element.textContent.replace(/[^0-9.]/g, '')) || 0;
@@ -689,56 +632,52 @@
         function update(currentTime) {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / duration, 1);
-            
-            // Ease out cubic
-            const eased = 1 - Math.pow(1 - progress, 3);
+            const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
             const current = startValue + (targetValue - startValue) * eased;
-            
+
             if (elementId === 'processedCount') {
                 element.textContent = formatNumber(current);
             } else {
                 element.textContent = Math.round(current);
             }
-            
+
             if (progress < 1) {
                 requestAnimationFrame(update);
             }
         }
-        
+
         requestAnimationFrame(update);
     }
 
-    // ============================================================
-    // FORMAT NUMBER
-    // ============================================================
+    /**
+     * Format a number with K/M suffixes for processed amount.
+     */
     function formatNumber(num) {
-        if (num >= 1000000) {
-            return (num / 1000000).toFixed(1) + 'M';
-        } else if (num >= 1000) {
-            return (num / 1000).toFixed(1) + 'K';
+        if (num >= 1_000_000) {
+            return (num / 1_000_000).toFixed(1) + 'M';
+        } else if (num >= 1_000) {
+            return (num / 1_000).toFixed(1) + 'K';
         }
         return Math.round(num).toLocaleString();
     }
 
-    // ============================================================
-    // CARD CLICK HANDLER
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-        // Fetch statistics on page load
+    /**
+     * DOM ready – initialise and add interactive enhancements.
+     */
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initial fetch
         fetchStatistics();
-        
-        // Refresh statistics every 30 seconds
+
+        // Refresh every 30 seconds
         setInterval(fetchStatistics, 30000);
-        
-        // Add click animation to cards
+
+        // Click animation on cards (navigate on click, not just on the link)
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
-            card.addEventListener('click', function(e) {
-                // Don't trigger if clicking on the link itself
+            card.addEventListener('click', function (e) {
                 if (!e.target.closest('a')) {
                     const link = this.querySelector('a');
                     if (link) {
-                        // Add ripple effect before navigation
                         this.style.transform = 'scale(0.98)';
                         setTimeout(() => {
                             window.location.href = link.href;
@@ -746,24 +685,17 @@
                     }
                 }
             });
-        });
 
-        // Add touch feedback for mobile
-        cards.forEach(card => {
-            card.addEventListener('touchstart', function() {
+            // Touch feedback for mobile
+            card.addEventListener('touchstart', function () {
                 this.style.transform = 'scale(0.98)';
             }, { passive: true });
-            
-            card.addEventListener('touchend', function() {
+
+            card.addEventListener('touchend', function () {
                 this.style.transform = '';
             }, { passive: true });
         });
     });
 </script>
-
-<!-- ============================================================
-     SECTION 6: FONT AWESOME
-============================================================ -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
 @endsection
